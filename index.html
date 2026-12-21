@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bet tracker</title>
+<meta name="description" content="Personal sports bet tracker: log singles, doubles and trebles in units, mark them won or lost, and track daily, weekly and monthly units, profit and ROI.">
+<meta name="theme-color" content="#06222e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306222e'/%3E%3Cpath d='M14 44l12-12 8 8 16-18' stroke='%23ff2e7e' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#ffffff,#0b2f3d);--ink:light-dark(#06222e,#e6f4f9);
+--mut:light-dark(#4a6773,#93b6c3);--line:light-dark(#c9e1ea,#1a4757);--soft:light-dark(#eef8fb,#0f3746);
+--acc:#ff2e7e;--accink:#ffffff;
+--win:light-dark(#0b7d47,#4be39a);--winbg:light-dark(#dcf5e7,#0f3d2b);--winfill:light-dark(#0f9d58,#1fa868);
+--loss:light-dark(#c8102e,#ff7b86);--lossbg:light-dark(#fde2e5,#4a1820);--lossfill:light-dark(#d62839,#d63a4a)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,.num{font-family:Inter,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(16px,4vw)}
+
+header{background:#06222e;color:#dff1f7;padding:18px 0 0}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em;flex:1 1 auto}
+.unit{display:flex;align-items:center;gap:8px;font-size:15px;color:#b9d6e0}
+.unit input{width:80px;height:40px;border-radius:10px;border:1px solid #3d5f6c;background:transparent;color:#fff;padding:0 10px;font-size:16px}
+.out{height:40px;border-radius:10px;border:1px solid #3d5f6c;background:none;color:#dff1f7;padding:0 12px;font-size:15px;font-weight:600}
+@media(max-width:520px){header h1{flex-basis:100%}}
+nav{flex:1 0 100%;display:flex;gap:4px;margin-top:6px}
+nav button{border:0;background:none;color:#93b6c3;padding:12px 18px;min-height:48px;font-weight:600;font-size:16px;border-radius:12px 12px 0 0}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+
+main{padding:22px 0 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.note{font-size:14px;color:var(--mut);margin:10px 2px 0}
+.err{font-size:14px;color:var(--loss);background:var(--lossbg);border-radius:10px;padding:10px 12px;margin:0 0 14px;overflow-wrap:anywhere}
+
+/* login */
+.login{min-height:100svh;display:grid;place-items:center;padding:24px 16px}
+.login .card{width:100%;max-width:420px;padding:28px}
+.login h1{text-align:center;font-size:34px;color:var(--ink)}
+.login .sub{text-align:center;color:var(--mut);margin:8px 0 22px}
+.login form{display:grid;gap:14px}
+.login .err{margin:0}
+
+/* add form */
+#f{padding:16px;display:grid;gap:12px}
+.top{display:grid;grid-template-columns:auto 150px 90px 100px;gap:10px;align-items:end}
+label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
+label input{height:46px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:0 12px;font-size:16px;color:var(--ink);font-weight:500;width:100%}
+label input:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.type{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;height:46px;background:var(--soft)}
+.type button{flex:1;border:0;background:none;padding:0 16px;font-weight:700;font-size:15px;color:var(--mut)}
+.type button+button{border-left:1px solid var(--line)}
+.type button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.legs{display:grid;gap:10px}
+.leg{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:end}
+.leg .n{font-size:13px;font-weight:700;color:var(--mut);height:46px;display:grid;place-items:center;background:var(--soft);border-radius:10px;border:1px solid var(--line)}
+.leg.solo{grid-template-columns:minmax(0,1fr)}
+.leg.solo .n{display:none}
+.leg:not(.solo) label{font-size:0;gap:0}.legs{gap:8px}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.preview{flex:1 1 260px;font-size:14px;color:var(--mut)}
+.preview b{color:var(--ink)}
+.btns{display:flex;gap:8px;margin-left:auto}
+.primary{height:46px;border:0;border-radius:10px;background:var(--acc);color:var(--accink);font-weight:700;padding:0 22px;white-space:nowrap;font-size:16px}
+.ghost{height:46px;border:1px solid var(--line);border-radius:10px;background:none;padding:0 14px;font-weight:600}
+@media(max-width:700px){.top{grid-template-columns:1fr 1fr}.type,.top .fd{grid-column:1/-1}.leg{grid-template-columns:44px minmax(0,1fr);gap:8px}.btns{width:100%}.btns .primary{flex:1}}
+
+/* bets table */
+.tablecard{margin-top:18px;overflow:hidden}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-size:13px;font-weight:600;color:var(--mut);text-align:left;padding:12px 12px 8px;border-bottom:1px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+col.c-st,col.c-od{width:92px}col.c-re{width:110px}col.c-rs{width:172px}col.c-x{width:76px}
+.r{text-align:right}
+tr.day td{background:var(--soft);padding:10px 12px;font-weight:600}
+.dayrow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}
+.dayrow span:last-child{font-weight:500;color:var(--mut)}
+.pos{color:var(--win)!important;font-weight:700}.neg{color:var(--loss)!important;font-weight:700}
+tr.bet{transition:background .15s}
+tr.bet.won{background:var(--winbg)}tr.bet.lost{background:var(--lossbg)}
+.pick{border:0;background:none;padding:0;text-align:left;width:100%;display:grid;gap:3px}
+.pick:hover .ln{text-decoration:underline;text-decoration-color:var(--acc)}
+.pill{justify-self:start;font-size:13px;font-weight:700;color:#fff;background:#06222e;border-radius:6px;padding:1px 8px;margin-bottom:2px}
+.lg{display:flex;gap:8px;justify-content:space-between;font-weight:600;line-height:1.35}
+.lg .ln{overflow-wrap:anywhere}
+.lg .lo2{color:var(--mut);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.multi .lg{font-size:15px}
+.v{font-weight:600;font-variant-numeric:tabular-nums}
+.s{display:block;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{flex:1;border:0;background:none;min-height:44px;font-weight:700;font-size:15px;color:var(--mut)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.w[aria-pressed=true]{background:var(--winfill);color:#fff}
+.seg button.l[aria-pressed=true]{background:var(--lossfill);color:#fff}
+.x{min-width:36px;height:36px;border:0;background:none;border-radius:8px;color:var(--mut);font-size:20px;line-height:1}
+.x:hover{background:var(--lossbg);color:var(--loss)}
+.x.arm{font-size:13px;font-weight:700;color:#fff;background:var(--lossfill);padding:0 8px}
+.empty{padding:48px 20px;text-align:center;color:var(--mut)}
+.empty strong{display:block;font-family:Inter,system-ui,sans-serif;font-size:22px;color:var(--ink);margin-bottom:4px}
+@media(max-width:640px){
+ thead{display:none}
+ table,tbody{display:block}
+ tr.day{display:block}tr.day td{display:block}
+ tr.bet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;grid-template-areas:"p p p x" "st od re re" "rs rs rs rs";gap:8px 10px;padding:12px;border-bottom:1px solid var(--line)}
+ tr.bet td{border:0;padding:0}
+ td.c-p{grid-area:p}td.c-st{grid-area:st}td.c-od{grid-area:od}td.c-re{grid-area:re}td.c-rs{grid-area:rs}td.c-x{grid-area:x}
+ td.r{text-align:left}td.c-re{text-align:right}
+ td[data-l]::before{content:attr(data-l);display:block;font-size:13px;color:var(--mut)}
+ .seg button{min-height:46px}
+}
+
+/* calendar */
+.calhead{display:flex;align-items:center;gap:8px;padding:14px 14px 6px}
+.calhead h2{flex:1;margin:0;font-size:clamp(20px,4vw,30px);line-height:1.1}
+.nav{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:none;font-size:20px;flex:none}
+.today{height:44px;border:1px solid var(--line);border-radius:10px;background:none;padding:0 14px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:8px 14px 16px}
+.dow{font-size:13px;font-weight:600;color:var(--mut);text-align:center;padding-bottom:2px}
+.cell{border:1px solid var(--line);border-radius:10px;background:var(--soft);min-height:clamp(58px,9vw,84px);padding:6px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;font-variant-numeric:tabular-nums;overflow:hidden}
+.cell.pad{visibility:hidden}
+.cell .d{font-size:14px;font-weight:600;color:var(--mut)}
+.cell .u{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:clamp(13px,2.2vw,17px);line-height:1.1;white-space:nowrap}
+.cell .n{font-size:13px;color:var(--mut)}
+.cell.up{background:var(--winbg);border-color:color-mix(in srgb,var(--win) 35%,transparent)}
+.cell.down{background:var(--lossbg);border-color:color-mix(in srgb,var(--loss) 35%,transparent)}
+.cell.up .u{color:var(--win)}.cell.down .u{color:var(--loss)}
+.cell.is-today .d{color:var(--acc)}
+.cell[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:-1px}
+.inweek{box-shadow:inset 0 -4px 0 color-mix(in srgb,var(--acc) 55%,transparent)}
+@media(max-width:560px){.cell .u{font-size:13px;letter-spacing:-.03em}.cell .n{display:none}.grid{gap:4px;padding:6px 10px 12px}.cell{padding:5px 4px}.cell .d{font-size:13px}.today{padding:0 10px}}
+.periods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.per{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;text-align:left;min-height:84px}
+.per span{display:block;font-size:14px;color:var(--mut);font-weight:600}
+.per b{display:block;font-family:Inter,system-ui,sans-serif;font-size:clamp(20px,4.5vw,32px);line-height:1.1;margin-top:4px;white-space:nowrap}
+.per[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.detail{margin-top:12px;padding:16px}
+.detail h3{margin:0 0 12px;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{background:var(--soft);border-radius:12px;padding:12px}
+.stat span{display:block;font-size:14px;color:var(--mut)}
+.stat b{display:block;font-family:Inter,system-ui,sans-serif;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.periods{gap:8px}.per{padding:10px}.stat{padding:10px}}
+.wl{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin-top:14px}
+.wl i{display:block;background:var(--winfill)}.wl em{display:block;background:var(--lossfill)}
+.status{font-size:14px;color:var(--mut);text-align:center;margin-top:18px}
+
+/* compact sizing */
+body{font-size:14px}
+.wrap{max-width:960px}
+header{padding-top:12px}
+h1{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.unit{font-size:13px}.unit input,.out{height:34px}.unit input{width:68px}
+nav button{min-height:40px;padding:8px 14px;font-size:14px}
+main{padding:16px 0 40px}
+.card{border-radius:12px}
+#f{padding:12px;gap:10px}
+label{font-size:12.5px}
+label input{height:38px;font-size:16px;padding:0 10px}
+.type{height:38px}.type button{font-size:13.5px;padding:0 12px}
+.leg .n{height:38px;font-size:12.5px}
+.primary,.ghost{height:38px;font-size:14px}
+.preview,.note,.status,.err{font-size:13px}
+th{font-size:12.5px;padding:10px 10px 6px}
+td,tr.day td{padding:8px 10px}
+.lg{font-size:14px}.multi .lg{font-size:13.5px}.pill{font-size:12px}
+.s{font-size:12px}
+.seg button{min-height:34px;font-size:13.5px}
+col.c-rs{width:150px}col.c-re{width:96px}col.c-st,col.c-od{width:80px}
+.x{height:32px;min-width:32px;font-size:18px}
+#v-calendar{max-width:640px;margin:0 auto}
+.calhead{padding:10px 10px 4px;gap:6px}
+.calhead h2{font-size:17px;font-weight:700}
+.nav,.today{height:34px}.nav{width:34px;font-size:16px}.today{font-size:13px;padding:0 10px}
+.grid{gap:4px;padding:6px 10px 10px}
+.dow{font-size:12px}
+.cell{min-height:46px;padding:4px 5px;border-radius:8px}
+.cell .d{font-size:12px}
+.cell .u{font-size:12.5px;font-weight:700}
+.cell .n{display:none}
+.periods{gap:8px;margin-top:12px}
+.per{min-height:0;padding:8px 12px;border-width:1.5px;border-radius:10px}
+.per span{font-size:12.5px}.per b{font-size:18px;margin-top:2px}
+.detail{padding:12px;margin-top:8px}.detail h3{font-size:14px;margin-bottom:8px}
+.stats{gap:8px}.stat{padding:8px 10px;border-radius:8px}
+.stat span{font-size:12.5px}.stat b{font-size:17px}
+.wl{height:6px;margin-top:10px}
+@media(max-width:640px){tr.bet{padding:10px;gap:6px 10px}.seg button{min-height:38px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* day navigator */
+.daybar{display:flex;align-items:center;gap:6px;margin-top:10px}
+.daybar .dl{flex:1;text-align:center;line-height:1.2}
+.daybar .dl b{display:block;font-size:14px}
+.daybar .dl span{font-size:12px;color:var(--mut)}
+.daybar .nav{background:var(--card)}.daybar .today{background:var(--card)}
+.per.na{opacity:.55;cursor:default}.per.na b{color:var(--mut)}
+/* dense pass */
+body{font-size:13px}
+.wrap{max-width:880px}
+header{padding:0}
+header .wrap{min-height:52px;gap:6px 12px;padding-block:8px}
+h1{font-size:17px;flex:0 0 auto}
+nav{flex:0 0 auto;margin:0;gap:2px;background:#0f3746;border-radius:8px;padding:3px}
+nav button{min-height:28px;padding:3px 12px;font-size:13px;border-radius:6px;color:#93b6c3}
+nav button[aria-selected=true]{background:#dff1f7;color:#06222e}
+.unit{margin-left:auto;font-size:12px;gap:6px}.unit input{height:30px;width:54px;font-size:13px;padding:0 8px}
+.out{height:30px;font-size:12.5px;padding:0 10px}
+@media(max-width:520px){header h1{flex-basis:auto}}
+main{padding:12px 0 32px}
+.card{border-radius:10px}
+#f{padding:10px;gap:8px}
+.top{grid-template-columns:auto 140px 72px 84px;gap:8px}
+label{font-size:11.5px;gap:3px}
+label input{height:32px;font-size:13.5px;padding:0 9px;border-radius:7px}
+.type{height:32px;border-radius:7px}.type button{font-size:12.5px;padding:0 10px}
+.leg{grid-template-columns:44px minmax(0,1fr);gap:8px}.legs{gap:6px}
+.leg .n{height:32px;font-size:11.5px;border-radius:7px}
+.primary,.ghost{height:32px;font-size:13px;border-radius:7px;padding:0 16px}
+.preview{font-size:12px}
+.note,.status,.err{font-size:12px}
+.tablecard{margin-top:10px}
+th{font-size:11.5px;padding:7px 10px 5px}
+td{padding:6px 10px}
+tr.day td{padding:5px 10px;font-size:12.5px}
+.lg{font-size:13px;line-height:1.3}.multi .lg{font-size:12.5px}
+.pick{gap:1px}
+.pill{font-size:10.5px;padding:0 6px;border-radius:4px;margin-bottom:1px}
+.v{font-size:13px}.s{font-size:11.5px}
+col.c-st{width:64px}col.c-od{width:60px}col.c-re{width:80px}col.c-rs{width:118px}col.c-x{width:40px}
+.seg{border-radius:7px}.seg button{min-height:28px;font-size:12.5px}
+.x{height:26px;min-width:26px;font-size:16px}.x.arm{font-size:11.5px;padding:0 6px}
+.empty{padding:28px 16px}.empty strong{font-size:16px}
+.calhead h2{font-size:15px}.nav,.today{height:30px}.nav{width:30px}
+.cell{min-height:40px}
+.per b{font-size:16px}.stat b{font-size:15px}.per span,.stat span{font-size:11.5px}
+@media(max-width:700px){.top{grid-template-columns:1fr 1fr 1fr}.type{grid-column:1/-1}.top .fd{grid-column:auto}}
+@media(max-width:700px){.top{grid-template-columns:1.5fr 1fr 1fr}}
+@media(max-width:640px){tr.bet{padding:8px 10px;gap:4px 8px;grid-template-columns:repeat(3,minmax(0,1fr)) 112px 28px;grid-template-areas:"p p p p x" "st od re rs rs";align-items:end}td.c-re{text-align:left}td.c-rs{align-self:end}td.c-x{align-self:start}.seg button{min-height:32px}td[data-l]::before{font-size:11px}}
+@media(pointer:coarse){label input,.unit input{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="login" id="login" hidden>
+ <div class="card">
+  <h1>Bet tracker</h1>
+  <p class="sub">Log in to see your bets.</p>
+  <form id="lf">
+   <label>Email <input id="l-email" type="email" autocomplete="email" required></label>
+   <label>Password <input id="l-pass" type="password" autocomplete="current-password" minlength="6" required></label>
+   <p class="err" id="l-err" hidden></p>
+   <button class="primary" id="l-go" type="submit">Log in</button>
+  </form>
+  <p class="note" style="text-align:center;margin-top:14px">Private. Your bets are only visible to you.</p>
+ </div>
+</section>
+
+<div id="app" hidden>
+<header>
+ <div class="wrap">
+  <h1>Bet tracker</h1>
+  <label class="unit" for="unitval" style="display:flex">1 unit = £ <input id="unitval" type="number" inputmode="decimal" min="0.01" step="0.01" value="5"></label>
+  <button class="out" id="logout" type="button">Log out</button>
+  <nav aria-label="Screens">
+   <button id="tab-bets" aria-selected="true" data-v="bets">Bets</button>
+   <button id="tab-calendar" aria-selected="false" data-v="calendar">Calendar</button>
+  </nav>
+ </div>
+</header>
+
+<main class="wrap">
+ <p class="err" id="err" hidden></p>
+ <section id="v-bets">
+  <form class="card" id="f" autocomplete="off">
+   <div class="top">
+    <div class="type" id="btype" role="group" aria-label="Bet type">
+     <button type="button" data-n="1" aria-pressed="true">Single</button><button type="button" data-n="2" aria-pressed="false">Double</button><button type="button" data-n="3" aria-pressed="false">Treble</button>
+    </div>
+    <label class="fd">Date <input id="f-date" type="date" required></label>
+    <label>Stake (u) <input id="f-stake" type="number" inputmode="decimal" min="0.01" step="any" value="1" required></label>
+    <label id="oddslab">Odds <input id="f-odds" type="number" inputmode="decimal" min="1.01" step="any" placeholder="2.00" required></label>
+   </div>
+   <div class="legs" id="legs"></div>
+   <div class="foot">
+    <div class="preview" id="f-prev"></div>
+    <div class="btns"><button class="ghost" type="button" id="f-cancel" hidden>Cancel</button><button class="primary" id="f-go" type="submit">Add bet</button></div>
+   </div>
+  </form>
+
+  <div class="daybar"><button type="button" class="nav" id="dprev" aria-label="Previous day">‹</button><div class="dl"><b id="dname"></b><span id="ddate"></span></div><button type="button" class="nav" id="dnext" aria-label="Next day">›</button><button type="button" class="today" id="dtoday">Today</button></div>
+  <div class="card tablecard">
+   <table>
+    <colgroup><col class="c-p"><col class="c-st"><col class="c-od"><col class="c-re"><col class="c-rs"><col class="c-x"></colgroup>
+    <thead><tr><th>Bet</th><th class="r">Stake</th><th class="r">Odds</th><th class="r">Return</th><th>Result</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+   </table>
+  </div>
+  <p class="note">Tap a bet to edit it. Bets you haven't marked won or lost yet don't count towards your totals.</p>
+ </section>
+
+ <section id="v-calendar" hidden>
+  <div class="card">
+   <div class="calhead">
+    <button class="nav" id="prev" aria-label="Previous month">‹</button>
+    <h2 id="mlabel"></h2>
+    <button class="today" id="tod">Today</button>
+    <button class="nav" id="next" aria-label="Next month">›</button>
+   </div>
+   <div class="grid" id="cal"></div>
+  </div>
+  <div class="periods" id="periods"></div>
+  <div class="card detail" id="detail"></div>
+ </section>
+ <p class="status" id="status"></p>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+{
+const SB_URL='https://c--7ea95494-4b34-49db-8ff9-3c0ea1492b6b-prod.lovable.cloud';
+const SB_KEY='sb_publishable_O2JN02Q75B3vV9qVNvrG1A_pIS8DjFv';
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const wkStart=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const trim=n=>(Math.round((n+Number.EPSILON)*100)/100).toFixed(2).replace(/\.?0+$/,'');
+const uS=n=>trim(n)+'u';
+const sg=n=>n>0.004?'+':n<-0.004?'−':'';
+const uSign=n=>sg(n)+trim(Math.abs(n))+'u';
+const gbp=n=>'£'+Math.abs(n).toFixed(2);
+const gbpSign=n=>sg(n)+gbp(n);
+const cls=n=>n>0.004?'pos':n<-0.004?'neg':'';
+const odds2=n=>(Math.round(n*100)/100).toFixed(2);
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const TYPES={1:'single',2:'double',3:'treble'};
+const todayS=()=>ds(new Date());
+
+let user=null,bets=new Map(),unit=5,editing=null,legCount=1;
+let view='bets',calMonth=(()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),1)})(),sel=null,per='month';
+
+/* ---------- maths ---------- */
+const profit=b=>b.result==='won'?b.stake*(b.odds-1):b.result==='lost'?-b.stake:0;
+const ret=b=>b.result==='lost'?0:b.stake*b.odds;
+function stats(list){
+ let won=0,lost=0,staked=0,pl=0,open=0;
+ for(const b of list){if(b.result==='won')won++;else if(b.result==='lost')lost++;else{open++;continue}staked+=b.stake;pl+=profit(b)}
+ return{n:list.length,won,lost,open,staked,pl,roi:staked?pl/staked*100:0,wr:won+lost?won/(won+lost)*100:0};
+}
+const inRange=(a,b)=>[...bets.values()].filter(x=>x.date>=a&&x.date<=b);
+
+/* ---------- data ---------- */
+function fromRow(r){
+ const legs=Array.isArray(r.legs)&&r.legs.length?r.legs.map(l=>({pick:String(l.pick)})):[{pick:r.pick}];
+ return{id:r.id,date:r.bet_date,legs,stake:Number(r.stake),odds:Number(r.odds),result:r.result==='won'||r.result==='lost'?r.result:null,created:r.created_at};
+}
+function toRow(b){
+ return{id:b.id,user_id:user.id,bet_date:b.date,pick:b.legs.map(l=>l.pick).join(' + ').slice(0,400),stake:b.stake,odds:Math.round(b.odds*10000)/10000,result:b.result,created_at:b.created,legs:b.legs,bet_type:TYPES[b.legs.length]||b.legs.length+'-fold'};
+}
+function showErr(m){const e=$('err');e.textContent=m;e.hidden=!m}
+async function load(){
+ $('status').textContent='Loading your bets…';
+ const all=[];
+ for(let from=0;;from+=1000){
+  const{data,error}=await sb.from('bets').select('*').order('bet_date',{ascending:false}).range(from,from+999);
+  if(error){$('status').textContent='';showErr('Couldn’t load your bets. Check your connection and refresh.');return}
+  all.push(...data);if(data.length<1000)break;
+ }
+ bets=new Map(all.map(r=>{const b=fromRow(r);return[b.id,b]}));
+ const s=await sb.from('settings').select('unit_value').maybeSingle();
+ if(s.data)unit=Number(s.data.unit_value)||5;
+ else if(!s.error)await sb.from('settings').upsert({user_id:user.id,unit_value:5});
+ $('status').textContent='';render();
+}
+async function put(b){
+ const prev=bets.get(b.id);bets.set(b.id,b);showErr('');render();
+ const{error}=await sb.from('bets').upsert(toRow(b));
+ if(error){if(prev)bets.set(b.id,prev);else bets.delete(b.id);render();showErr('Couldn’t save that change, so it was undone. Check your connection and try again.')}
+}
+async function del(id){
+ const prev=bets.get(id);bets.delete(id);showErr('');render();
+ const{error}=await sb.from('bets').delete().eq('id',id);
+ if(error){bets.set(id,prev);render();showErr('Couldn’t delete that bet. Try again.')}
+}
+async function putUnit(v){
+ const prev=unit;unit=v;render();
+ const{error}=await sb.from('settings').upsert({user_id:user.id,unit_value:v});
+ if(error){unit=prev;render();showErr('Couldn’t save your unit value. Try again.')}
+}
+
+/* ---------- form ---------- */
+const F={date:$('f-date'),stake:$('f-stake'),odds:$('f-odds')};
+F.date.value=todayS();
+function drawLegs(vals){
+ const keep=vals||[...document.querySelectorAll('.leg')].map(l=>({pick:l.querySelector('.lp').value}));
+ let h='';
+ for(let i=0;i<legCount;i++){
+  const v=keep[i]||{pick:'',odds:''};
+  h+=`<div class="leg${legCount===1?' solo':''}"><span class="n">Leg ${i+1}</span>
+<label>${legCount===1?'Bet':'Selection'} <input class="lp" type="text" maxlength="120" required placeholder="${['e.g. Arsenal to win','e.g. Over 2.5 goals','e.g. Lakers -4.5'][i]}" value="${esc(v.pick)}"></label></div>`;
+ }
+ $('legs').innerHTML=h;
+ for(const b of document.querySelectorAll('#btype button'))b.setAttribute('aria-pressed',+b.dataset.n===legCount);
+ $('oddslab').firstChild.textContent=legCount>1?'Total odds ':'Odds ';
+ preview();
+}
+function formLegs(){return[...document.querySelectorAll('.leg')].map(l=>({pick:l.querySelector('.lp').value.trim()}))}
+function preview(){
+ const s=parseFloat(F.stake.value),o=parseFloat(F.odds.value),ok=o>=1.01;
+ if(!(s>0)){$('f-prev').innerHTML='';return}
+ let t=`Stake <b>${uS(s)}</b> = <b>${gbp(s*unit)}</b>`;
+ if(ok){t+=` · Returns <b>${uS(s*o)}</b> (${gbp(s*o*unit)}) if it wins, profit <b>${uSign(s*(o-1))}</b>`}
+ $('f-prev').innerHTML=t;
+}
+function resetForm(){editing=null;legCount=1;F.stake.value='1';F.odds.value='';$('f-go').textContent='Add bet';$('f-cancel').hidden=true;drawLegs([])}
+$('btype').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;legCount=+b.dataset.n;drawLegs()});
+$('f').addEventListener('input',preview);
+$('f').addEventListener('submit',e=>{
+ e.preventDefault();
+ const s=parseFloat(F.stake.value),d=F.date.value,legs=formLegs();
+ const o=parseFloat(F.odds.value);
+ if(!d||!(s>0)||!(o>=1.01)||legs.some(l=>!l.pick))return;
+ const old=editing&&bets.get(editing);
+ bday=d;put({id:old?old.id:crypto.randomUUID(),date:d,legs,stake:s,odds:o,result:old?old.result:null,created:old?old.created:new Date().toISOString()});
+ resetForm();document.querySelector('.lp')?.focus();
+});
+$('f-cancel').addEventListener('click',resetForm);
+
+/* ---------- bets list ---------- */
+let armed=null,armT=0,bday=todayS();
+function shiftDay(n){const d=pd(bday);d.setDate(d.getDate()+n);bday=ds(d);if(!editing)F.date.value=bday;renderBets()}
+$('dprev').addEventListener('click',()=>shiftDay(-1));$('dnext').addEventListener('click',()=>shiftDay(1));
+$('dtoday').addEventListener('click',()=>{bday=todayS();if(!editing)F.date.value=bday;renderBets()});
+function renderBets(){
+
+ {const t=pd(todayS()),d=pd(bday),diff=Math.round((d-t)/864e5);
+  $('dname').textContent=diff===0?'Today':diff===-1?'Yesterday':diff===1?'Tomorrow':DAYS[d.getDay()];
+  $('ddate').textContent=`${DAYS[d.getDay()].slice(0,3)} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  $('dtoday').hidden=diff===0;}
+ const all=[...bets.values()].filter(b=>b.date===bday).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:String(b.created).localeCompare(String(a.created)));
+ if(!all.length){$('rows').innerHTML=`<tr><td colspan="6" class="empty"><strong>No bets on this day</strong>Use the arrows to see other days, or add a bet above.</td></tr>`;return}
+ const groups=[];for(const b of all){const g=groups[groups.length-1];if(g&&g.d===b.date)g.l.push(b);else groups.push({d:b.date,l:[b]})}
+ $('rows').innerHTML=groups.map(g=>{
+  const st=stats(g.l),dt=pd(g.d);
+  const head=`<tr class="day"><td colspan="6"><div class="dayrow"><span>${g.l.length} bet${g.l.length>1?'s':''} · ${st.won} won · ${st.lost} lost</span><span>Day total <span class="${cls(st.pl)}">${uSign(st.pl)} (${gbpSign(st.pl*unit)})</span></span></div></td></tr>`;
+  return head+g.l.map(b=>{
+   const r=ret(b),rc=b.result==='won'?'pos':b.result==='lost'?'neg':'',multi=b.legs.length>1;
+   const legsH=b.legs.map(l=>`<span class="lg"><span class="ln">${esc(l.pick)}</span>${multi&&l.odds>=1.01?`<span class="lo2">@${odds2(l.odds)}</span>`:''}</span>`).join('');
+   return `<tr class="bet ${b.result||''}" data-id="${esc(b.id)}">
+<td class="c-p"><button class="pick${multi?' multi':''}" data-edit="1">${multi?`<span class="pill">${({2:'Double',3:'Treble'})[b.legs.length]||b.legs.length+'-fold'}</span>`:''}${legsH}</button></td>
+<td class="c-st r" data-l="Stake"><span class="v">${uS(b.stake)}</span><span class="s">${gbp(b.stake*unit)}</span></td>
+<td class="c-od r" data-l="Odds"><span class="v">${multi?odds2(b.odds):trim(b.odds)}</span></td>
+<td class="c-re r" data-l="${b.result?'Return':'To return'}"><span class="v ${rc}">${uS(r)}</span><span class="s">${gbp(r*unit)}</span></td>
+<td class="c-rs"><div class="seg" role="group" aria-label="Result"><button class="w" data-r="won" aria-pressed="${b.result==='won'}">Won</button><button class="l" data-r="lost" aria-pressed="${b.result==='lost'}">Lost</button></div></td>
+<td class="c-x r"><button class="x${armed===b.id?' arm':''}" data-del="1" aria-label="Delete bet">${armed===b.id?'Delete?':'×'}</button></td></tr>`}).join('');
+ }).join('');
+}
+$('rows').addEventListener('click',e=>{
+ const tr=e.target.closest('tr.bet');if(!tr)return;const b=bets.get(tr.dataset.id);if(!b)return;
+ const r=e.target.closest('[data-r]');
+ if(r){put({...b,result:b.result===r.dataset.r?null:r.dataset.r});return}
+ if(e.target.closest('[data-del]')){
+  if(armed===b.id){armed=null;clearTimeout(armT);if(editing===b.id)resetForm();del(b.id)}
+  else{armed=b.id;clearTimeout(armT);armT=setTimeout(()=>{armed=null;renderBets()},4000);renderBets()}
+  return}
+ if(e.target.closest('[data-edit]')){
+  editing=b.id;F.date.value=b.date;F.stake.value=b.stake;F.odds.value=b.odds;legCount=b.legs.length;
+  drawLegs(b.legs.map(l=>({pick:l.pick})));
+  $('f-go').textContent='Save changes';$('f-cancel').hidden=false;
+  $('f').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+ }
+});
+
+/* ---------- calendar ---------- */
+function renderCal(){
+ const y=calMonth.getFullYear(),m=calMonth.getMonth(),n=new Date(y,m+1,0).getDate(),lead=(new Date(y,m,1).getDay()+6)%7;
+ $('mlabel').textContent=`${MONTHS[m]} ${y}`;
+ const w0=wkStart(pd(sel||todayS())),w1=new Date(w0);w1.setDate(w1.getDate()+6);const ws=ds(w0),we=ds(w1);
+ const byDay={};for(const b of bets.values())(byDay[b.date]=byDay[b.date]||[]).push(b);
+ let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="dow">${d}</div>`).join('')+'<div class="cell pad"></div>'.repeat(lead);
+ const t=todayS();
+ for(let d=1;d<=n;d++){
+  const k=`${y}-${pad(m+1)}-${pad(d)}`,l=byDay[k]||[],st=stats(l),settled=st.won+st.lost;
+  const c=settled?(st.pl>0.004?'up':st.pl<-0.004?'down':''):'';
+  h+=`<button class="cell ${c}${k===t?' is-today':''}${sel&&per==='week'&&k>=ws&&k<=we?' inweek':''}" data-k="${k}" aria-pressed="${k===sel}" aria-label="${d} ${MONTHS[m]}${l.length?`, ${l.length} bets, ${uSign(st.pl)}`:''}"><span class="d">${d}</span>${l.length?`<span class="u">${settled?uSign(st.pl):'·'}</span><span class="n">${l.length} bet${l.length>1?'s':''}</span>`:''}</button>`;
+ }
+ $('cal').innerHTML=h;
+ const sd=pd(sel||todayS()),ms=`${y}-${pad(m+1)}-01`,me=`${y}-${pad(m+1)}-${pad(n)}`;
+ const P={
+  day:{t:'Day',lab:`${DAYS[sd.getDay()]} ${sd.getDate()} ${MONTHS[sd.getMonth()]}`,st:sel?stats(inRange(sel,sel)):null},
+  week:{t:'Week',lab:`${w0.getDate()} ${MONTHS[w0.getMonth()].slice(0,3)} – ${w1.getDate()} ${MONTHS[w1.getMonth()].slice(0,3)}`,st:sel?stats(inRange(ws,we)):null},
+  month:{t:'Month',lab:`${MONTHS[m]} ${y}`,st:stats(inRange(ms,me))}
+ };
+ if(!P[per].st)per='month';
+ $('periods').innerHTML=['day','week','month'].map(k=>P[k].st?`<button class="per" data-p="${k}" aria-pressed="${per===k}"><span>${P[k].t}</span><b class="${cls(P[k].st.pl)}">${uSign(P[k].st.pl)}</b></button>`:`<button class="per na" data-p="${k}" disabled title="Tap a day first"><span>${P[k].t}</span><b>N/A</b></button>`).join('');
+ const s=P[per].st;
+ const tiles=[
+  ['Units',`<b class="${cls(s.pl)}">${uSign(s.pl)}</b>`],
+  ['Profit / loss',`<b class="${cls(s.pl)}">${gbpSign(s.pl*unit)}</b>`],
+  ['ROI',`<b class="${cls(s.roi)}">${s.staked?sg(s.roi)+Math.abs(s.roi).toFixed(1)+'%':'–'}</b>`],
+  ['Staked',`<b>${uS(s.staked)}</b>`],
+  ['Bets placed',`<b>${s.n}</b>`],
+  ['Won',`<b class="pos">${s.won}</b>`],
+  ['Lost',`<b class="neg">${s.lost}</b>`],
+  ['Win rate',`<b>${s.won+s.lost?s.wr.toFixed(0)+'%':'–'}</b>`]
+ ];
+ $('detail').innerHTML=`<h3>${P[per].t}: ${P[per].lab}</h3><div class="stats">${tiles.map(([a,b])=>`<div class="stat"><span>${a}</span>${b}</div>`).join('')}</div>`+
+  (s.won+s.lost?`<div class="wl" aria-hidden="true"><i style="width:${s.won/(s.won+s.lost)*100}%"></i><em style="flex:1"></em></div>`:'')+
+  (s.open?`<p class="note">${s.open} bet${s.open>1?'s':''} still waiting for a result.</p>`:'');
+}
+$('cal').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(!c)return;e.stopPropagation();if(sel===c.dataset.k){sel=null;per='month'}else{sel=c.dataset.k;if(per==='month')per='day'}renderCal()});
+$('v-calendar').addEventListener('click',e=>{if(!sel||e.target.closest('[data-k],.per,.calhead button'))return;sel=null;per='month';renderCal()});
+$('periods').addEventListener('click',e=>{const c=e.target.closest('[data-p]');if(!c)return;per=c.dataset.p;renderCal()});
+$('prev').addEventListener('click',()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()-1,1);sel=null;per='month';renderCal()});
+$('next').addEventListener('click',()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1);sel=null;per='month';renderCal()});
+$('tod').addEventListener('click',()=>{const t=new Date();calMonth=new Date(t.getFullYear(),t.getMonth(),1);sel=todayS();per='day';renderCal()});
+
+/* ---------- screens ---------- */
+function show(v){view=v;
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.v===v);
+ $('v-bets').hidden=v!=='bets';$('v-calendar').hidden=v!=='calendar';
+ if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
+ render();
+}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)show(b.dataset.v)});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='bets'||h==='calendar')show(h)});
+$('unitval').addEventListener('change',e=>{const v=parseFloat(e.target.value);if(v>0)putUnit(v);else e.target.value=unit});
+function render(){
+ if(document.activeElement!==$('unitval'))$('unitval').value=unit;
+ preview();
+ if(view==='bets')renderBets();else renderCal();
+}
+
+/* ---------- auth ---------- */
+$('lf').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=$('l-go'),er=$('l-err');btn.disabled=true;er.hidden=true;
+ const email=$('l-email').value.trim(),password=$('l-pass').value;
+ try{
+  const r=await sb.auth.signInWithPassword({email,password});
+  if(r.error){er.textContent=r.error.message;er.hidden=false}
+ }catch(x){er.textContent='Couldn’t connect. Check your connection and try again.';er.hidden=false}
+ btn.disabled=false;
+});
+$('logout').addEventListener('click',()=>sb.auth.signOut());
+
+function setUser(u){
+ const was=user&&user.id;user=u||null;
+ $('login').hidden=!!user;$('app').hidden=!user;
+ if(user&&user.id!==was){bets=new Map();resetForm();const h=location.hash.slice(1);show(h==='calendar'?'calendar':'bets');load()}
+ if(!user){bets=new Map();$('lf').reset()}
+}
+sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>setUser(session&&session.user),0)});
+drawLegs([]);
+}
+</script>
+</body>
+</html>
