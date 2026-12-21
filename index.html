@@ -245,6 +245,16 @@ col.c-st{width:64px}col.c-od{width:60px}col.c-re{width:80px}col.c-rs{width:118px
 @media(max-width:700px){.top{grid-template-columns:1fr 1fr 1fr}.type{grid-column:1/-1}.top .fd{grid-column:auto}}
 @media(max-width:700px){.top{grid-template-columns:1.5fr 1fr 1fr}}
 @media(max-width:640px){tr.bet{padding:8px 10px;gap:4px 8px;grid-template-columns:repeat(3,minmax(0,1fr)) 112px 28px;grid-template-areas:"p p p p x" "st od re rs rs";align-items:end}td.c-re{text-align:left}td.c-rs{align-self:end}td.c-x{align-self:start}.seg button{min-height:32px}td[data-l]::before{font-size:11px}}
+.login .card{max-width:360px;padding:22px}
+.login h1{font-size:22px;margin-bottom:14px}
+.login .sub{margin:0 0 12px;font-size:12.5px}
+.login form{gap:10px}
+.lt{margin-bottom:12px}
+label.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--ink);cursor:pointer}
+label.chk input{width:15px;height:15px;margin:0;accent-color:var(--acc)}
+.links{display:flex;justify-content:space-between;margin-top:10px}
+.lk{border:0;background:none;padding:2px 0;font-size:12.5px;font-weight:600;color:var(--acc)}
+#c-code{letter-spacing:.25em;font-variant-numeric:tabular-nums}
 @media(pointer:coarse){label input,.unit input{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -254,14 +264,26 @@ col.c-st{width:64px}col.c-od{width:60px}col.c-re{width:80px}col.c-rs{width:118px
 <section class="login" id="login" hidden>
  <div class="card">
   <h1>Bet tracker</h1>
-  <p class="sub">Log in to see your bets.</p>
-  <form id="lf">
-   <label>Email <input id="l-email" type="email" autocomplete="email" required></label>
-   <label>Password <input id="l-pass" type="password" autocomplete="current-password" minlength="6" required></label>
-   <p class="err" id="l-err" hidden></p>
-   <button class="primary" id="l-go" type="submit">Log in</button>
-  </form>
-  <p class="note" style="text-align:center;margin-top:14px">Private. Your bets are only visible to you.</p>
+  <div id="step-pw">
+   <div class="type lt" role="group" aria-label="Account"><button type="button" id="m-in" aria-pressed="true">Log in</button><button type="button" id="m-up" aria-pressed="false">Create account</button></div>
+   <form id="lf">
+    <label>Email <input id="l-email" type="email" autocomplete="email" required></label>
+    <label>Password <input id="l-pass" type="password" autocomplete="current-password" minlength="6" required></label>
+    <label class="chk"><input id="l-rem" type="checkbox"> Remember me for 14 days</label>
+    <p class="err" id="l-err" hidden></p>
+    <button class="primary" id="l-go" type="submit">Log in</button>
+   </form>
+  </div>
+  <div id="step-code" hidden>
+   <p class="sub" id="c-sub"></p>
+   <form id="cf">
+    <label>Verification code <input id="c-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" required></label>
+    <p class="err" id="c-err" hidden></p>
+    <button class="primary" id="c-go" type="submit">Verify</button>
+   </form>
+   <div class="links"><button type="button" class="lk" id="c-resend">Send a new code</button><button type="button" class="lk" id="c-back">Back</button></div>
+  </div>
+  <p class="note" style="text-align:center;margin-top:14px">Your bets are only visible to you.</p>
  </div>
 </section>
 
@@ -330,7 +352,9 @@ col.c-st{width:64px}col.c-od{width:60px}col.c-re{width:80px}col.c-rs{width:118px
 {
 const SB_URL='https://c--7ea95494-4b34-49db-8ff9-3c0ea1492b6b-prod.lovable.cloud';
 const SB_KEY='sb_publishable_O2JN02Q75B3vV9qVNvrG1A_pIS8DjFv';
-const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+const REM='bt_remember';
+const store={getItem:k=>(localStorage.getItem(REM)==='1'?localStorage:sessionStorage).getItem(k),setItem:(k,v)=>(localStorage.getItem(REM)==='1'?localStorage:sessionStorage).setItem(k,v),removeItem:k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)}};
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:store}});
 
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -547,24 +571,58 @@ function render(){
 }
 
 /* ---------- auth ---------- */
+let signup=false,pending=false,pendingEmail='';
+function lerr(id,m){const e=$(id);e.textContent=m||'';e.hidden=!m}
+function mode(up){signup=up;$('m-in').setAttribute('aria-pressed',!up);$('m-up').setAttribute('aria-pressed',up);$('l-go').textContent=up?'Create account':'Log in';$('l-pass').autocomplete=up?'new-password':'current-password';lerr('l-err')}
+$('m-in').addEventListener('click',()=>mode(false));
+$('m-up').addEventListener('click',()=>mode(true));
+function showStep(code){$('step-pw').hidden=code;$('step-code').hidden=!code;if(code){$('c-sub').innerHTML=`We emailed a code to <b>${esc(pendingEmail)}</b>. Enter it below to finish logging in.`;$('c-code').value='';lerr('c-err');setTimeout(()=>$('c-code').focus(),0)}}
+async function sendCode(){const{error}=await sb.auth.reauthenticate();if(error){lerr('c-err',/second|rate/i.test(error.message)?'Please wait a minute before asking for another code.':'Couldn’t send the code. Try again.');return false}return true}
 $('lf').addEventListener('submit',async e=>{
- e.preventDefault();const btn=$('l-go'),er=$('l-err');btn.disabled=true;er.hidden=true;
+ e.preventDefault();const btn=$('l-go');btn.disabled=true;lerr('l-err');
  const email=$('l-email').value.trim(),password=$('l-pass').value;
+ const rem=$('l-rem').checked;
  try{
-  const r=await sb.auth.signInWithPassword({email,password});
-  if(r.error){er.textContent=r.error.message;er.hidden=false}
- }catch(x){er.textContent='Couldn’t connect. Check your connection and try again.';er.hidden=false}
+  // keep the new session where the remember choice says
+  if(rem)localStorage.setItem(REM,'1');else localStorage.removeItem(REM);
+  pending=true;
+  const r=signup?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+  if(r.error){pending=false;lerr('l-err',r.error.message==='Invalid login credentials'?'Wrong email or password.':r.error.message)}
+  else if(!r.data.session){pending=false;lerr('l-err',signup?'That email may already have an account. Try logging in.':'Couldn’t log in. Try again.')}
+  else{pendingEmail=email;showStep(true);$('app').hidden=true;$('login').hidden=false;await sendCode()}
+ }catch(x){pending=false;lerr('l-err','Couldn’t connect. Check your connection and try again.')}
  btn.disabled=false;
 });
+$('cf').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=$('c-go');btn.disabled=true;lerr('c-err');
+ const code=$('c-code').value.replace(/\D/g,'');
+ const{data,error}=await sb.rpc('verify_login_code',{code,remember:localStorage.getItem(REM)==='1'});
+ btn.disabled=false;
+ if(error){lerr('c-err',/too_many/.test(error.message)?'Too many tries. Wait 15 minutes, then log in again.':'Couldn’t check the code. Try again.');return}
+ if(!data){lerr('c-err','That code is wrong or has expired.');return}
+ pending=false;const{data:{session}}=await sb.auth.getSession();setUser(session&&session.user);
+});
+$('c-resend').addEventListener('click',async()=>{lerr('c-err');if(await sendCode())lerr('c-err','New code sent. Check your email.')});
+$('c-back').addEventListener('click',()=>{pending=false;sb.auth.signOut()});
 $('logout').addEventListener('click',()=>sb.auth.signOut());
 
 function setUser(u){
  const was=user&&user.id;user=u||null;
  $('login').hidden=!!user;$('app').hidden=!user;
  if(user&&user.id!==was){bets=new Map();resetForm();const h=location.hash.slice(1);show(h==='calendar'?'calendar':'bets');load()}
- if(!user){bets=new Map();$('lf').reset()}
+ if(!user){bets=new Map();showStep(false);$('lf').reset();mode(signup)}
 }
-sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>setUser(session&&session.user),0)});
+async function check(session){
+ if(!session){pending=false;setUser(null);return}
+ if(pending)return;
+ if(user&&user.id===session.user.id)return;
+ const{data,error}=await sb.rpc('login_verified');
+ if(!error&&data===true)setUser(session.user);
+ else{await sb.auth.signOut()}
+}
+sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>check(session),0)});
+// recheck every hour so an expired 14 day login asks for a code again
+setInterval(async()=>{if(!user)return;const{data,error}=await sb.rpc('login_verified');if(!error&&data===false)sb.auth.signOut()},36e5);
 drawLegs([]);
 }
 </script>
