@@ -631,7 +631,7 @@ function setUser(u){
  if(!user){bets=new Map();showStep(false);$('lf').reset();mode(signup)}
 }
 async function check(session){
- if(!session){pending=false;setUser(null);return}
+ if(!session){if(pending)return;setUser(null);return}
  if(pending)return;
  if(user&&user.id===session.user.id)return;
  const{data,error}=await sb.rpc('login_verified');
