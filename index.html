@@ -2,7 +2,13 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bets">
 <title>Bet tracker</title>
 <meta name="description" content="Personal sports bet tracker: log singles, doubles and trebles in units, mark them won or lost, and track daily, weekly and monthly units, profit and ROI.">
 <meta name="theme-color" content="#050308">
@@ -349,6 +355,37 @@ label.chk{color:var(--ink)}
 .chart .tt span{color:var(--mut)}.chart .tt b{display:block;font-size:13px;font-variant-numeric:tabular-nums}
 .chart .tt em{font-style:normal;color:var(--mut);display:block}
 .chart .tt em span{font-weight:600}
+
+/* ===== phone ===== */
+button,a,input,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+header{padding-top:env(safe-area-inset-top)}
+.login{padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+@media(max-width:640px){
+ .wrap{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ header .wrap{flex-wrap:nowrap;min-height:50px;gap:8px}
+ header h1{font-size:16px;margin-right:auto}
+ .unit{margin-left:0;font-size:11.5px}.unit input{width:46px;height:32px}
+ .out{height:32px;font-size:12px;padding:0 10px}
+ nav{position:fixed;z-index:50;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0;border-radius:16px;background:rgba(16,10,28,.82);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px -10px rgba(0,0,0,.9),0 0 30px -12px rgba(139,92,246,.6)}
+ nav button{min-height:46px;font-size:14px;font-weight:600;border-radius:12px}
+ nav button[aria-selected=true]{background:linear-gradient(180deg,rgba(157,107,255,.9),rgba(109,40,217,.9));color:#fff}
+ main{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+ .sport button{min-height:46px;font-size:15px}
+ label input{height:42px}
+ .type{height:42px}.leg .n{height:42px}
+ .primary,.ghost{height:44px;font-size:14px}
+ .daybar .nav,.daybar .today{height:40px}.daybar .nav{width:40px}
+ .calhead .nav,.calhead .today{height:36px}.calhead .nav{width:36px}
+ tr.bet{grid-template-columns:repeat(3,minmax(0,1fr)) 124px 34px;padding:10px}
+ .seg button{min-height:40px;font-size:13px}
+ .x{height:34px;min-width:34px}
+ .cell{min-height:46px;padding:4px 3px}
+ .cell .u{font-size:10px;letter-spacing:-.04em}
+ .stats{gap:6px}
+ .chart .plot,.chart .yax,.chart svg{height:150px}
+ .chart .tt{font-size:12px}
+ .login .card{padding:20px 16px}
+}
 </style>
 </head>
 <body>
@@ -772,5 +809,6 @@ setInterval(async()=>{if(!user)return;const{data,error}=await sb.rpc('login_veri
 drawLegs([]);
 }
 </script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
