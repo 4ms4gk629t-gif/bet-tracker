@@ -255,6 +255,13 @@ label.chk input{width:15px;height:15px;margin:0;accent-color:var(--acc)}
 .links{display:flex;justify-content:space-between;margin-top:10px}
 .lk{border:0;background:none;padding:2px 0;font-size:12.5px;font-weight:600;color:var(--acc)}
 #c-code{letter-spacing:.25em;font-variant-numeric:tabular-nums}
+.sport{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:10px}
+.sport button{border:0;background:none;border-radius:7px;min-height:38px;font-weight:700;font-size:14px;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:6px}
+.sport .si{font-size:15px;line-height:1}
+.sport b{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.85}
+.sport button[aria-selected=true]{background:var(--acc);color:#fff}
+.sport button[aria-selected=true] b{color:#fff!important}
+.sport button:not([aria-selected=true]):hover{background:var(--soft)}
 @media(pointer:coarse){label input,.unit input{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -301,6 +308,7 @@ label.chk input{width:15px;height:15px;margin:0;accent-color:var(--acc)}
 </header>
 
 <main class="wrap">
+ <div class="sport" id="sport" role="tablist" aria-label="Sport"><button type="button" role="tab" data-s="football" aria-selected="true"><span class="si">⚽</span>Football<b id="sp-football"></b></button><button type="button" role="tab" data-s="nba" aria-selected="false"><span class="si">🏀</span>NBA<b id="sp-nba"></b></button></div>
  <p class="err" id="err" hidden></p>
  <section id="v-bets">
   <form class="card" id="f" autocomplete="off">
@@ -315,7 +323,7 @@ label.chk input{width:15px;height:15px;margin:0;accent-color:var(--acc)}
    <div class="legs" id="legs"></div>
    <div class="foot">
     <div class="preview" id="f-prev"></div>
-    <div class="btns"><button class="ghost" type="button" id="f-cancel" hidden>Cancel</button><button class="primary" id="f-go" type="submit">Add bet</button></div>
+    <div class="btns"><button class="ghost" type="button" id="f-move" hidden></button><button class="ghost" type="button" id="f-cancel" hidden>Cancel</button><button class="primary" id="f-go" type="submit">Add bet</button></div>
    </div>
   </form>
 
@@ -386,15 +394,18 @@ function stats(list){
  for(const b of list){if(b.result==='won')won++;else if(b.result==='lost')lost++;else{open++;continue}staked+=b.stake;pl+=profit(b)}
  return{n:list.length,won,lost,open,staked,pl,roi:staked?pl/staked*100:0,wr:won+lost?won/(won+lost)*100:0};
 }
-const inRange=(a,b)=>[...bets.values()].filter(x=>x.date>=a&&x.date<=b);
+let sport=localStorage.getItem('bt_sport')==='nba'?'nba':'football';
+const SPORTS={football:'Football',nba:'NBA'};
+const mine=()=>[...bets.values()].filter(x=>x.sport===sport);
+const inRange=(a,b)=>mine().filter(x=>x.date>=a&&x.date<=b);
 
 /* ---------- data ---------- */
 function fromRow(r){
  const legs=Array.isArray(r.legs)&&r.legs.length?r.legs.map(l=>({pick:String(l.pick)})):[{pick:r.pick}];
- return{id:r.id,date:r.bet_date,legs,stake:Number(r.stake),odds:Number(r.odds),result:r.result==='won'||r.result==='lost'?r.result:null,created:r.created_at};
+ return{id:r.id,date:r.bet_date,legs,stake:Number(r.stake),odds:Number(r.odds),result:r.result==='won'||r.result==='lost'?r.result:null,created:r.created_at,sport:r.sport==='nba'?'nba':'football'};
 }
 function toRow(b){
- return{id:b.id,user_id:user.id,bet_date:b.date,pick:b.legs.map(l=>l.pick).join(' + ').slice(0,400),stake:b.stake,odds:Math.round(b.odds*10000)/10000,result:b.result,created_at:b.created,legs:b.legs,bet_type:TYPES[b.legs.length]||b.legs.length+'-fold'};
+ return{id:b.id,user_id:user.id,bet_date:b.date,pick:b.legs.map(l=>l.pick).join(' + ').slice(0,400),stake:b.stake,odds:Math.round(b.odds*10000)/10000,result:b.result,created_at:b.created,legs:b.legs,bet_type:TYPES[b.legs.length]||b.legs.length+'-fold',sport:b.sport};
 }
 function showErr(m){const e=$('err');e.textContent=m;e.hidden=!m}
 async function load(){
@@ -451,7 +462,7 @@ function preview(){
  if(ok){t+=` · Returns <b>${uS(s*o)}</b> (${gbp(s*o*unit)}) if it wins, profit <b>${uSign(s*(o-1))}</b>`}
  $('f-prev').innerHTML=t;
 }
-function resetForm(){editing=null;legCount=1;F.stake.value='1';F.odds.value='';$('f-go').textContent='Add bet';$('f-cancel').hidden=true;drawLegs([])}
+function resetForm(){editing=null;legCount=1;F.stake.value='1';F.odds.value='';$('f-go').textContent='Add bet';$('f-cancel').hidden=true;$('f-move').hidden=true;drawLegs([])}
 $('btype').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;legCount=+b.dataset.n;drawLegs()});
 $('f').addEventListener('input',preview);
 $('f').addEventListener('submit',e=>{
@@ -460,7 +471,7 @@ $('f').addEventListener('submit',e=>{
  const o=parseFloat(F.odds.value);
  if(!d||!(s>0)||!(o>=1.01)||legs.some(l=>!l.pick))return;
  const old=editing&&bets.get(editing);
- bday=d;put({id:old?old.id:crypto.randomUUID(),date:d,legs,stake:s,odds:o,result:old?old.result:null,created:old?old.created:new Date().toISOString()});
+ bday=d;put({id:old?old.id:crypto.randomUUID(),date:d,legs,stake:s,odds:o,result:old?old.result:null,created:old?old.created:new Date().toISOString(),sport:old?old.sport:sport});
  resetForm();document.querySelector('.lp')?.focus();
 });
 $('f-cancel').addEventListener('click',resetForm);
@@ -476,7 +487,7 @@ function renderBets(){
   $('dname').textContent=diff===0?'Today':diff===-1?'Yesterday':diff===1?'Tomorrow':DAYS[d.getDay()];
   $('ddate').textContent=`${DAYS[d.getDay()].slice(0,3)} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
   $('dtoday').hidden=diff===0;}
- const all=[...bets.values()].filter(b=>b.date===bday).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:String(b.created).localeCompare(String(a.created)));
+ const all=mine().filter(b=>b.date===bday).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:String(b.created).localeCompare(String(a.created)));
  if(!all.length){$('rows').innerHTML=`<tr><td colspan="6" class="empty"><strong>No bets on this day</strong>Use the arrows to see other days, or add a bet above.</td></tr>`;return}
  const groups=[];for(const b of all){const g=groups[groups.length-1];if(g&&g.d===b.date)g.l.push(b);else groups.push({d:b.date,l:[b]})}
  $('rows').innerHTML=groups.map(g=>{
@@ -505,7 +516,7 @@ $('rows').addEventListener('click',e=>{
  if(e.target.closest('[data-edit]')){
   editing=b.id;F.date.value=b.date;F.stake.value=b.stake;F.odds.value=b.odds;legCount=b.legs.length;
   drawLegs(b.legs.map(l=>({pick:l.pick})));
-  $('f-go').textContent='Save changes';$('f-cancel').hidden=false;
+  $('f-go').textContent='Save changes';$('f-cancel').hidden=false;{const o=b.sport==='nba'?'football':'nba';$('f-move').textContent='Move to '+SPORTS[o];$('f-move').dataset.to=o;$('f-move').hidden=false}
   $('f').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
  }
 });
@@ -515,7 +526,7 @@ function renderCal(){
  const y=calMonth.getFullYear(),m=calMonth.getMonth(),n=new Date(y,m+1,0).getDate(),lead=(new Date(y,m,1).getDay()+6)%7;
  $('mlabel').textContent=`${MONTHS[m]} ${y}`;
  const w0=wkStart(pd(sel||todayS())),w1=new Date(w0);w1.setDate(w1.getDate()+6);const ws=ds(w0),we=ds(w1);
- const byDay={};for(const b of bets.values())(byDay[b.date]=byDay[b.date]||[]).push(b);
+ const byDay={};for(const b of mine())(byDay[b.date]=byDay[b.date]||[]).push(b);
  let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="dow">${d}</div>`).join('')+'<div class="cell pad"></div>'.repeat(lead);
  const t=todayS();
  for(let d=1;d<=n;d++){
@@ -564,7 +575,14 @@ function show(v){view=v;
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)show(b.dataset.v)});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='bets'||h==='calendar')show(h)});
 $('unitval').addEventListener('change',e=>{const v=parseFloat(e.target.value);if(v>0)putUnit(v);else e.target.value=unit});
+function renderSport(){
+ for(const b of document.querySelectorAll('#sport [data-s]'))b.setAttribute('aria-selected',b.dataset.s===sport);
+ for(const k of Object.keys(SPORTS)){const st=stats([...bets.values()].filter(x=>x.sport===k)),el=$('sp-'+k);el.textContent=st.won+st.lost?uSign(st.pl):'';el.className=cls(st.pl)}
+}
+$('sport').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.dataset.s===sport)return;sport=b.dataset.s;localStorage.setItem('bt_sport',sport);if(editing)resetForm();armed=null;render()});
+$('f-move').addEventListener('click',()=>{const b=editing&&bets.get(editing);if(!b)return;const to=$('f-move').dataset.to;resetForm();put({...b,sport:to})});
 function render(){
+ renderSport();
  if(document.activeElement!==$('unitval'))$('unitval').value=unit;
  preview();
  if(view==='bets')renderBets();else renderCal();
