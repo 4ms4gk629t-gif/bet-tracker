@@ -756,6 +756,10 @@ function render(){
 
 /* ---------- auth ---------- */
 let signup=false,pending=false,pendingEmail='';
+// a device that passed the email code with Remember me ticked gets a server-checked token for 14 days
+const devKey=em=>'bt_dev:'+em.trim().toLowerCase();
+const devTok=em=>{try{return localStorage.getItem(devKey(em))}catch(x){return null}};
+$('l-email').addEventListener('input',()=>{if(devTok($('l-email').value))$('l-rem').checked=true});
 function lerr(id,m){const e=$(id);e.textContent=m||'';e.hidden=!m}
 function mode(up){signup=up;$('m-in').setAttribute('aria-pressed',!up);$('m-up').setAttribute('aria-pressed',up);$('l-go').textContent=up?'Create account':'Log in';$('l-pass').autocomplete=up?'new-password':'current-password';lerr('l-err')}
 $('m-in').addEventListener('click',()=>mode(false));
@@ -765,7 +769,8 @@ async function sendCode(){const{error}=await sb.auth.reauthenticate();if(error){
 $('lf').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('l-go');btn.disabled=true;lerr('l-err');
  const email=$('l-email').value.trim(),password=$('l-pass').value;
- const rem=$('l-rem').checked;
+ const tok=signup?null:devTok(email);
+ const rem=$('l-rem').checked||!!tok;
  try{
   // keep the new session where the remember choice says
   if(rem)localStorage.setItem(REM,'1');else localStorage.removeItem(REM);
@@ -773,7 +778,14 @@ $('lf').addEventListener('submit',async e=>{
   const r=signup?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
   if(r.error){pending=false;lerr('l-err',r.error.message==='Invalid login credentials'?'Wrong email or password.':r.error.message)}
   else if(!r.data.session){pending=false;lerr('l-err',signup?'That email may already have an account. Try logging in.':'Couldn’t log in. Try again.')}
-  else{pendingEmail=email;showStep(true);$('app').hidden=true;$('login').hidden=false;await sendCode()}
+  else{
+   pendingEmail=email;
+   if(tok){
+    const t=await sb.rpc('use_device_token',{tok});
+    if(!t.error&&t.data===true){pending=false;setUser(r.data.session.user);btn.disabled=false;return}
+    localStorage.removeItem(devKey(email));
+   }
+   showStep(true);$('app').hidden=true;$('login').hidden=false;await sendCode()}
  }catch(x){pending=false;lerr('l-err','Couldn’t connect. Check your connection and try again.')}
  btn.disabled=false;
 });
@@ -784,6 +796,8 @@ $('cf').addEventListener('submit',async e=>{
  btn.disabled=false;
  if(error){lerr('c-err',/too_many/.test(error.message)?'Too many tries. Wait 15 minutes, then log in again.':'Couldn’t check the code. Try again.');return}
  if(!data){lerr('c-err','That code is wrong or has expired.');return}
+ if(localStorage.getItem(REM)==='1'){const t=await sb.rpc('issue_device_token');if(!t.error&&t.data)localStorage.setItem(devKey(pendingEmail),t.data)}
+ else localStorage.removeItem(devKey(pendingEmail));
  pending=false;const{data:{session}}=await sb.auth.getSession();setUser(session&&session.user);
 });
 $('c-resend').addEventListener('click',async()=>{lerr('c-err');if(await sendCode())lerr('c-err','New code sent. Check your email.')});
