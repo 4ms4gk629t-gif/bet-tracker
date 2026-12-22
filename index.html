@@ -337,8 +337,8 @@ label.chk{color:var(--ink)}
 .chart svg{display:block;width:100%;height:120px;overflow:visible}
 .chart .ax{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut);margin-top:4px}
 .chart .none{height:120px;display:grid;place-items:center;color:var(--mut);font-size:12px}
-.chart .cw{display:grid;grid-template-columns:38px minmax(0,1fr);gap:6px}
-.chart .yax{position:relative;height:140px}
+.chart .cw{padding-top:6px;display:grid;grid-template-columns:38px minmax(0,1fr);gap:6px}
+.chart .yax{position:relative;height:140px;margin-top:2px}
 .chart .yax span{position:absolute;right:0;transform:translateY(-50%);font-size:10px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
 .chart .plot{position:relative;height:140px;touch-action:pan-y;cursor:crosshair}
 .chart svg{height:140px}
@@ -642,7 +642,7 @@ function chartAt(e){
  const cx=pl.querySelector('.cx'),cd=pl.querySelector('.cd'),tt=pl.querySelector('.tt');
  cx.hidden=cd.hidden=tt.hidden=false;cx.style.left=px+'px';cd.style.left=px+'px';cd.style.top=py+'px';
  const dt=new Date(CH.y,CH.m,i+1);
- tt.innerHTML=`<span>${DAYS[dt.getDay()].slice(0,3)} ${i+1} ${MONTHS[CH.m].slice(0,3)}</span><b class="${cls(v)}">${uSign(v)}</b><em>Day <span class="${cls(dd.pl)}">${dd.n?uSign(dd.pl):'no bets'}</span></em>`;
+ tt.innerHTML=`<span>${DAYS[dt.getDay()].slice(0,3)} ${i+1} ${MONTHS[CH.m].slice(0,3)}</span><b class="${cls(v)}">${uSign(v)}</b><em>${dd.n?`That day <span class="${cls(dd.pl)}">${uSign(dd.pl)}</span>`:'No bets that day'}</em>`;
  const tw=tt.offsetWidth;tt.style.left=Math.min(Math.max(px-tw/2,0),r.width-tw)+'px';tt.style.top=(py>r.height/2?Math.max(py-tt.offsetHeight-10,0):py+10)+'px';
 }
 function chartOff(){const pl=$('plot');if(pl)for(const el of pl.querySelectorAll('.cx,.cd,.tt'))el.hidden=true}
