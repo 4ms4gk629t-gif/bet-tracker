@@ -605,10 +605,10 @@ function renderChart(y,m,n){
  const pts=days.slice(0,Math.max(cut,1));
  const head=`<div class="ch"><span>${SPORTS[sport]} units, ${MONTHS[m]}</span><b class="${cls(run)}">${uSign(run)}</b></div>`;
  if(!any){$('chart').innerHTML=head+'<div class="none">No settled bets this month yet</div>';return}
- const W=600,H=120,lo=Math.min(0,...pts),hi=Math.max(0,...pts),rg=(hi-lo)||1,P=6;
+ const W=600,H=120,lo=Math.min(0,...pts),hi=Math.max(0,...pts),rg=(hi-lo)||1,P=10;
  const X=i=>pts.length<2?W/2:i/(n-1)*W,Y=v=>P+(hi-v)/rg*(H-2*P);
  const line=pts.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
- const area=`${line}L${X(pts.length-1).toFixed(1)},${H}L0,${H}Z`;
+ const area=`${line}L${X(pts.length-1).toFixed(1)},${Y(0).toFixed(1)}L0,${Y(0).toFixed(1)}Z`;
  const li=pts.length-1;
  $('chart').innerHTML=head+`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Running units for ${MONTHS[m]}: ${uSign(run)}">
 <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".45"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></linearGradient></defs>
