@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bet tracker</title>
 <meta name="description" content="Personal sports bet tracker: log singles, doubles and trebles in units, mark them won or lost, and track daily, weekly and monthly units, profit and ROI.">
-<meta name="theme-color" content="#06222e">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306222e'/%3E%3Cpath d='M14 44l12-12 8 8 16-18' stroke='%23ff2e7e' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#050308">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050308'/%3E%3Cpath d='M14 44l12-12 8 8 16-18' stroke='%23a78bfa' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -264,12 +264,86 @@ label.chk input{width:15px;height:15px;margin:0;accent-color:var(--acc)}
 .sport button:not([aria-selected=true]):hover{background:var(--soft)}
 @media(pointer:coarse){label input,.unit input{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== midnight purple theme ===== */
+:root{color-scheme:dark;
+--bg:#050308;--card:rgba(255,255,255,.025);--ink:#f3f1f8;--mut:#8e88a3;--line:rgba(255,255,255,.08);--soft:rgba(255,255,255,.035);
+--acc:#8b5cf6;--acc2:#c4b5fd;--accink:#fff;
+--win:#4ade80;--winbg:rgba(74,222,128,.07);--winfill:#16a34a;
+--loss:#f87171;--lossbg:rgba(248,113,113,.07);--lossfill:#dc2626}
+html{background:#050308}
+body{background:radial-gradient(ellipse 70% 420px at 50% -120px,rgba(124,58,237,.38),rgba(88,28,135,.12) 55%,transparent 80%) no-repeat,#050308;color:var(--ink);min-height:100vh;letter-spacing:-.005em}
+::selection{background:rgba(139,92,246,.45)}
+header{background:transparent;color:var(--ink);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+header h1{display:flex;align-items:center;gap:9px;font-weight:600;letter-spacing:-.02em}
+header h1::before{content:"";width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e9d5ff,#a855f7 45%,#6d28d9 80%);box-shadow:0 0 14px 2px rgba(168,85,247,.65);flex:none}
+nav{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:999px;padding:3px}
+nav button{border-radius:999px;color:var(--mut)}
+nav button[aria-selected=true]{background:rgba(255,255,255,.09);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.unit{color:var(--mut)}.unit input{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:8px}
+.out{border:1px solid rgba(139,92,246,.5);background:rgba(139,92,246,.14);color:#ede9fe;border-radius:8px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+label{color:var(--mut)}
+label input{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);color:var(--ink);color-scheme:dark}
+label input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(139,92,246,.22)}
+.type{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.1)}
+.type button+button{border-left-color:rgba(255,255,255,.08)}
+.type button[aria-pressed=true]{background:rgba(255,255,255,.1);color:#fff}
+.leg .n{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.1)}
+.primary{background:linear-gradient(180deg,#9d6bff,#7c3aed);color:#fff;box-shadow:0 0 0 1px rgba(196,181,253,.35) inset,0 6px 20px -6px rgba(139,92,246,.7)}
+.primary:hover{filter:brightness(1.08)}
+.ghost{border-color:var(--line);color:var(--ink);background:rgba(255,255,255,.02)}
+.sport{background:rgba(255,255,255,.025);border-color:var(--line);border-radius:12px}
+.sport button{border-radius:9px}
+.sport button[aria-selected=true]{background:linear-gradient(180deg,rgba(157,107,255,.9),rgba(109,40,217,.9));box-shadow:0 0 0 1px rgba(196,181,253,.35) inset,0 8px 24px -8px rgba(139,92,246,.8)}
+.sport button:not([aria-selected=true]):hover{background:rgba(255,255,255,.04)}
+th{color:var(--mut);border-bottom-color:var(--line);font-weight:500}
+td{border-bottom-color:var(--line)}
+tr.day td{background:rgba(255,255,255,.025);color:var(--ink)}
+tr.bet.won{background:linear-gradient(90deg,rgba(74,222,128,.09),rgba(74,222,128,.02))}
+tr.bet.lost{background:linear-gradient(90deg,rgba(248,113,113,.09),rgba(248,113,113,.02))}
+.pill{background:rgba(139,92,246,.2);color:#ddd6fe;border:1px solid rgba(139,92,246,.4)}
+.pick:hover .ln{text-decoration-color:var(--acc2)}
+.seg{background:rgba(255,255,255,.02);border-color:rgba(255,255,255,.1)}
+.seg button+button{border-left-color:rgba(255,255,255,.08)}
+.seg button.w[aria-pressed=true]{background:var(--winfill)}
+.seg button.l[aria-pressed=true]{background:var(--lossfill)}
+.nav,.today{border-color:var(--line);background:rgba(255,255,255,.02);color:var(--ink)}
+.daybar .nav,.daybar .today{background:rgba(255,255,255,.025)}
+.cell{background:rgba(255,255,255,.02);border-color:rgba(255,255,255,.06)}
+.cell.up{background:rgba(74,222,128,.08);border-color:rgba(74,222,128,.25)}
+.cell.down{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.25)}
+.cell.is-today .d{color:var(--acc2)}
+.cell[aria-pressed=true]{outline:2px solid var(--acc);box-shadow:0 0 16px -2px rgba(139,92,246,.6)}
+.inweek{box-shadow:inset 0 -3px 0 rgba(139,92,246,.8)}
+.per{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));border-color:var(--line)}
+.per[aria-pressed=true]{border-color:rgba(139,92,246,.8);box-shadow:0 0 0 1px rgba(139,92,246,.5),0 0 22px -6px rgba(139,92,246,.7)}
+.stat{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05)}
+.wl{background:rgba(255,255,255,.06)}
+.err{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.25)}
+.x:hover{background:rgba(248,113,113,.12)}
+.login{background:radial-gradient(ellipse 60% 50% at 50% 100%,rgba(124,58,237,.28),transparent 70%)}
+.login .card{border-color:rgba(255,255,255,.1);box-shadow:0 0 0 1px rgba(139,92,246,.15),0 30px 80px -30px rgba(139,92,246,.6)}
+.login h1{background:linear-gradient(180deg,#fff 30%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.badge{display:table;margin:0 auto 10px;font-size:11px;font-weight:500;color:#c4b5fd;border:1px solid rgba(139,92,246,.45);background:rgba(139,92,246,.1);border-radius:999px;padding:2px 10px 2px 4px}
+.badge i{font-style:normal;font-size:9px;font-weight:700;color:#fff;background:#7c3aed;border-radius:999px;padding:1px 6px;margin-right:6px}
+label.chk{color:var(--ink)}
+.lk{color:var(--acc2)}
+/* chart */
+.chart{padding:12px 12px 8px;margin-top:10px}
+.chart .ch{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+.chart .ch span{font-size:11.5px;color:var(--mut)}
+.chart .ch b{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.chart svg{display:block;width:100%;height:120px;overflow:visible}
+.chart .ax{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut);margin-top:4px}
+.chart .none{height:120px;display:grid;place-items:center;color:var(--mut);font-size:12px}
 </style>
 </head>
 <body>
 
 <section class="login" id="login" hidden>
  <div class="card">
+  <span class="badge"><i>NEW</i>NBA and Football tracking</span>
   <h1>Bet tracker</h1>
   <div id="step-pw">
    <div class="type lt" role="group" aria-label="Account"><button type="button" id="m-in" aria-pressed="true">Log in</button><button type="button" id="m-up" aria-pressed="false">Create account</button></div>
@@ -348,6 +422,7 @@ label.chk input{width:15px;height:15px;margin:0;accent-color:var(--acc)}
    </div>
    <div class="grid" id="cal"></div>
   </div>
+  <div class="card chart" id="chart"></div>
   <div class="periods" id="periods"></div>
   <div class="card detail" id="detail"></div>
  </section>
@@ -522,6 +597,26 @@ $('rows').addEventListener('click',e=>{
 });
 
 /* ---------- calendar ---------- */
+
+function renderChart(y,m,n){
+ const days=[];let run=0,any=false;
+ for(let d=1;d<=n;d++){const k=`${y}-${pad(m+1)}-${pad(d)}`;const st=stats(inRange(k,k));if(st.won+st.lost)any=true;run+=st.pl;days.push(run)}
+ const t=todayS(),cut=(y===new Date().getFullYear()&&m===new Date().getMonth())?new Date().getDate():n;
+ const pts=days.slice(0,Math.max(cut,1));
+ const head=`<div class="ch"><span>${SPORTS[sport]} units, ${MONTHS[m]}</span><b class="${cls(run)}">${uSign(run)}</b></div>`;
+ if(!any){$('chart').innerHTML=head+'<div class="none">No settled bets this month yet</div>';return}
+ const W=600,H=120,lo=Math.min(0,...pts),hi=Math.max(0,...pts),rg=(hi-lo)||1,P=6;
+ const X=i=>pts.length<2?W/2:i/(n-1)*W,Y=v=>P+(hi-v)/rg*(H-2*P);
+ const line=pts.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+ const area=`${line}L${X(pts.length-1).toFixed(1)},${H}L0,${H}Z`;
+ const li=pts.length-1;
+ $('chart').innerHTML=head+`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Running units for ${MONTHS[m]}: ${uSign(run)}">
+<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".45"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></linearGradient></defs>
+<line x1="0" x2="${W}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="rgba(255,255,255,.14)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>
+<path d="${area}" fill="url(#cg)"/>
+<path d="${line}" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="filter:drop-shadow(0 0 6px rgba(139,92,246,.8))"/>
+</svg><div class="ax"><span>1 ${MONTHS[m].slice(0,3)}</span><span>${n} ${MONTHS[m].slice(0,3)}</span></div>`;
+}
 function renderCal(){
  const y=calMonth.getFullYear(),m=calMonth.getMonth(),n=new Date(y,m+1,0).getDate(),lead=(new Date(y,m,1).getDay()+6)%7;
  $('mlabel').textContent=`${MONTHS[m]} ${y}`;
@@ -542,6 +637,7 @@ function renderCal(){
   month:{t:'Month',lab:`${MONTHS[m]} ${y}`,st:stats(inRange(ms,me))}
  };
  if(!P[per].st)per='month';
+ renderChart(y,m,n);
  $('periods').innerHTML=['day','week','month'].map(k=>P[k].st?`<button class="per" data-p="${k}" aria-pressed="${per===k}"><span>${P[k].t}</span><b class="${cls(P[k].st.pl)}">${uSign(P[k].st.pl)}</b></button>`:`<button class="per na" data-p="${k}" disabled title="Tap a day first"><span>${P[k].t}</span><b>N/A</b></button>`).join('');
  const s=P[per].st;
  const tiles=[
