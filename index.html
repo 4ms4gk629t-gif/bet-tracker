@@ -459,7 +459,13 @@ tr.bet.lost{background:var(--lossbg)}
  nav button[aria-selected=true]{background:var(--sel);color:var(--selink)}
 }
 
-.quote{margin:10px 0;text-align:center;font-size:13px;font-style:italic;font-weight:500;color:var(--selink)}
+.quote{margin:18px 0 0;text-align:center;font-size:13.5px;font-style:italic;font-weight:500;color:var(--selink)}
+@media(max-width:640px){main.wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
+/* a bar along the bottom; on phones the tab bar is there, so the quote ends the page above it */
+@media(min-width:641px){
+ .quote{position:fixed;z-index:40;left:0;right:0;bottom:0;margin:0;padding:11px 16px calc(11px + env(safe-area-inset-bottom));background:#111b21;border-top:1px solid var(--line)}
+ main.wrap{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+}
 
 /* ===== bet slip ===== */
 #f{grid-template-columns:1fr 1fr 1.5fr;gap:10px 8px}
@@ -474,11 +480,9 @@ tr.bet.editing td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
  header .wrap{gap:14px;min-height:56px}
  header h1{order:-2}header nav{order:-1}
  header .unit{margin-left:0}
- header .quote{margin:0 0 0 auto;white-space:nowrap}
  header .sport{margin:0 0 0 auto;padding:3px;gap:2px;border-radius:10px}
  header .sport button{min-height:28px;padding:0 12px;font-size:13px}
- main.wrap{padding-top:18px;padding-bottom:32px}
- main .quote{margin:-6px 0 12px}
+ main.wrap{padding-top:18px}
  #v-bets:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:20px;align-items:start}
  .sheet{grid-column:1;grid-row:1}
  #f{grid-column:2;grid-row:1;position:sticky;top:16px;grid-template-columns:1fr 1fr;gap:12px 10px;padding:16px}
@@ -558,7 +562,6 @@ tr.bet.editing td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
 </header>
 
 <main class="wrap">
- <p class="quote" id="quote">“Scared money don’t make money”</p>
  <div class="sport" id="sport" role="tablist" aria-label="Sport"><button type="button" role="tab" data-s="football" aria-selected="true"><span class="si">⚽</span>Football<b id="sp-football"></b></button><button type="button" role="tab" data-s="nba" aria-selected="false"><span class="si">🏀</span>NBA<b id="sp-nba"></b></button></div>
  <p class="err" id="err" hidden></p>
  <section id="v-bets">
@@ -608,6 +611,7 @@ tr.bet.editing td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
   <div class="card detail" id="detail"></div>
  </section>
  <p class="status" id="status"></p>
+ <p class="quote">“Scared money don’t make money”</p>
 </main>
 </div>
 
@@ -640,15 +644,9 @@ const TYPES={1:'single',2:'double',3:'treble'};
 const todayS=()=>ds(new Date());
 
 let user=null,bets=new Map(),unit=5,editing=null,legCount=1;
-// wide screens put the slip beside the sheet and the sport switch in the header; the quote joins them once it fits
+// wide screens put the slip beside the sheet and the sport switch in the header
 const wide=matchMedia('(min-width:1040px)');
-const roomy=matchMedia('(min-width:1160px)');
-function placeSport(){
- const main=document.querySelector('main'),unitBox=$('unitval').closest('label');
- if(wide.matches)unitBox.before($('sport'));else main.prepend($('sport'));
- if(roomy.matches)$('sport').before($('quote'));else main.prepend($('quote'));
-}
-roomy.addEventListener('change',placeSport);
+function placeSport(){if(wide.matches)$('unitval').closest('label').before($('sport'));else document.querySelector('main').prepend($('sport'))}
 wide.addEventListener('change',()=>{placeSport();if(user)render()});placeSport();
 let view='bets',calMonth=(()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),1)})(),sel=null,per='month';
 
