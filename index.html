@@ -258,6 +258,8 @@ col.c-st{width:64px}col.c-od{width:60px}col.c-re{width:80px}col.c-rs{width:118px
 .lt{margin-bottom:12px}
 label.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--ink);cursor:pointer}
 label.chk input{width:15px;height:15px;margin:0;accent-color:var(--acc)}
+label.chk.fb{align-self:flex-end;min-height:34px;white-space:nowrap}
+.free{display:inline-block;white-space:nowrap;padding:1px 6px;border-radius:99px;font-size:10.5px;font-weight:600;color:#e9d5ff;background:rgba(168,85,247,.22);border:1px solid rgba(168,85,247,.45)}
 .links{display:flex;justify-content:space-between;margin-top:10px}
 .lk{border:0;background:none;padding:2px 0;font-size:12.5px;font-weight:600;color:var(--acc)}
 #c-code{letter-spacing:.25em;font-variant-numeric:tabular-nums}
@@ -387,6 +389,8 @@ header{padding-top:env(safe-area-inset-top)}
  .chart .tt{font-size:12px}
  .login .card{padding:20px 16px}
 }
+.top{grid-template-columns:auto 140px 72px 84px auto}
+@media(max-width:700px){.top{grid-template-columns:1.5fr 1fr 1fr}.top label.chk.fb{grid-column:1/-1;min-height:0}}
 </style>
 </head>
 <body>
@@ -443,6 +447,7 @@ header{padding-top:env(safe-area-inset-top)}
     <label class="fd">Date <input id="f-date" type="date" required></label>
     <label>Stake (u) <input id="f-stake" type="number" inputmode="decimal" min="0.01" step="any" value="1" required></label>
     <label id="oddslab">Odds <input id="f-odds" type="number" inputmode="decimal" min="1.01" step="any" placeholder="2.00" required></label>
+    <label class="chk fb"><input id="f-free" type="checkbox"> Free bet</label>
    </div>
    <div class="legs" id="legs"></div>
    <div class="foot">
@@ -512,11 +517,12 @@ let user=null,bets=new Map(),unit=5,editing=null,legCount=1;
 let view='bets',calMonth=(()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),1)})(),sel=null,per='month';
 
 /* ---------- maths ---------- */
-const profit=b=>b.result==='won'?b.stake*(b.odds-1):b.result==='lost'?-b.stake:0;
-const ret=b=>b.result==='lost'?0:b.stake*b.odds;
+// free bet: stake isn't yours and isn't paid back, so a win pays stake*(odds-1) and a loss costs nothing
+const profit=b=>b.result==='won'?b.stake*(b.odds-1):b.result==='lost'&&!b.free?-b.stake:0;
+const ret=b=>b.result==='lost'?0:b.free?b.stake*(b.odds-1):b.stake*b.odds;
 function stats(list){
  let won=0,lost=0,staked=0,pl=0,open=0;
- for(const b of list){if(b.result==='won')won++;else if(b.result==='lost')lost++;else{open++;continue}staked+=b.stake;pl+=profit(b)}
+ for(const b of list){if(b.result==='won')won++;else if(b.result==='lost')lost++;else{open++;continue}if(!b.free)staked+=b.stake;pl+=profit(b)}
  return{n:list.length,won,lost,open,staked,pl,roi:staked?pl/staked*100:0,wr:won+lost?won/(won+lost)*100:0};
 }
 let sport=localStorage.getItem('bt_sport')==='nba'?'nba':'football';
@@ -527,10 +533,10 @@ const inRange=(a,b)=>mine().filter(x=>x.date>=a&&x.date<=b);
 /* ---------- data ---------- */
 function fromRow(r){
  const legs=Array.isArray(r.legs)&&r.legs.length?r.legs.map(l=>({pick:String(l.pick)})):[{pick:r.pick}];
- return{id:r.id,date:r.bet_date,legs,stake:Number(r.stake),odds:Number(r.odds),result:r.result==='won'||r.result==='lost'?r.result:null,created:r.created_at,sport:r.sport==='nba'?'nba':'football'};
+ return{id:r.id,date:r.bet_date,legs,stake:Number(r.stake),odds:Number(r.odds),result:r.result==='won'||r.result==='lost'?r.result:null,created:r.created_at,sport:r.sport==='nba'?'nba':'football',free:!!r.free_bet};
 }
 function toRow(b){
- return{id:b.id,user_id:user.id,bet_date:b.date,pick:b.legs.map(l=>l.pick).join(' + ').slice(0,400),stake:b.stake,odds:Math.round(b.odds*10000)/10000,result:b.result,created_at:b.created,legs:b.legs,bet_type:TYPES[b.legs.length]||b.legs.length+'-fold',sport:b.sport};
+ return{id:b.id,user_id:user.id,bet_date:b.date,pick:b.legs.map(l=>l.pick).join(' + ').slice(0,400),stake:b.stake,odds:Math.round(b.odds*10000)/10000,result:b.result,created_at:b.created,legs:b.legs,free_bet:!!b.free,bet_type:TYPES[b.legs.length]||b.legs.length+'-fold',sport:b.sport};
 }
 function showErr(m){const e=$('err');e.textContent=m;e.hidden=!m}
 async function load(){
@@ -564,7 +570,7 @@ async function putUnit(v){
 }
 
 /* ---------- form ---------- */
-const F={date:$('f-date'),stake:$('f-stake'),odds:$('f-odds')};
+const F={date:$('f-date'),stake:$('f-stake'),odds:$('f-odds'),free:$('f-free')};
 F.date.value=todayS();
 function drawLegs(vals){
  const keep=vals||[...document.querySelectorAll('.leg')].map(l=>({pick:l.querySelector('.lp').value}));
@@ -583,11 +589,12 @@ function formLegs(){return[...document.querySelectorAll('.leg')].map(l=>({pick:l
 function preview(){
  const s=parseFloat(F.stake.value),o=parseFloat(F.odds.value),ok=o>=1.01;
  if(!(s>0)){$('f-prev').innerHTML='';return}
- let t=`Stake <b>${uS(s)}</b> = <b>${gbp(s*unit)}</b>`;
- if(ok){t+=` · Returns <b>${uS(s*o)}</b> (${gbp(s*o*unit)}) if it wins, profit <b>${uSign(s*(o-1))}</b>`}
+ const fr=F.free.checked;
+ let t=fr?`Free bet <b>${uS(s)}</b> (${gbp(s*unit)}), costs you nothing`:`Stake <b>${uS(s)}</b> = <b>${gbp(s*unit)}</b>`;
+ if(ok){t+=fr?` · Returns <b>${uS(s*(o-1))}</b> (${gbp(s*(o-1)*unit)}) if it wins, all profit`:` · Returns <b>${uS(s*o)}</b> (${gbp(s*o*unit)}) if it wins, profit <b>${uSign(s*(o-1))}</b>`}
  $('f-prev').innerHTML=t;
 }
-function resetForm(){editing=null;legCount=1;F.stake.value='1';F.odds.value='';$('f-go').textContent='Add bet';$('f-cancel').hidden=true;$('f-move').hidden=true;drawLegs([])}
+function resetForm(){editing=null;legCount=1;F.stake.value='1';F.odds.value='';F.free.checked=false;$('f-go').textContent='Add bet';$('f-cancel').hidden=true;$('f-move').hidden=true;drawLegs([])}
 $('btype').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;legCount=+b.dataset.n;drawLegs()});
 $('f').addEventListener('input',preview);
 $('f').addEventListener('submit',e=>{
@@ -596,7 +603,7 @@ $('f').addEventListener('submit',e=>{
  const o=parseFloat(F.odds.value);
  if(!d||!(s>0)||!(o>=1.01)||legs.some(l=>!l.pick))return;
  const old=editing&&bets.get(editing);
- bday=d;put({id:old?old.id:crypto.randomUUID(),date:d,legs,stake:s,odds:o,result:old?old.result:null,created:old?old.created:new Date().toISOString(),sport:old?old.sport:sport});
+ bday=d;put({id:old?old.id:crypto.randomUUID(),date:d,legs,stake:s,odds:o,free:F.free.checked,result:old?old.result:null,created:old?old.created:new Date().toISOString(),sport:old?old.sport:sport});
  resetForm();document.querySelector('.lp')?.focus();
 });
 $('f-cancel').addEventListener('click',resetForm);
@@ -623,7 +630,7 @@ function renderBets(){
    const legsH=b.legs.map(l=>`<span class="lg"><span class="ln">${esc(l.pick)}</span>${multi&&l.odds>=1.01?`<span class="lo2">@${odds2(l.odds)}</span>`:''}</span>`).join('');
    return `<tr class="bet ${b.result||''}" data-id="${esc(b.id)}">
 <td class="c-p"><button class="pick${multi?' multi':''}" data-edit="1">${multi?`<span class="pill">${({2:'Double',3:'Treble'})[b.legs.length]||b.legs.length+'-fold'}</span>`:''}${legsH}</button></td>
-<td class="c-st r" data-l="Stake"><span class="v">${uS(b.stake)}</span><span class="s">${gbp(b.stake*unit)}</span></td>
+<td class="c-st r" data-l="Stake"><span class="v">${uS(b.stake)}</span><span class="s">${b.free?'<span class="free">Free bet</span>':gbp(b.stake*unit)}</span></td>
 <td class="c-od r" data-l="Odds"><span class="v">${multi?odds2(b.odds):trim(b.odds)}</span></td>
 <td class="c-re r" data-l="${b.result?'Return':'To return'}"><span class="v ${rc}">${uS(r)}</span><span class="s">${gbp(r*unit)}</span></td>
 <td class="c-rs"><div class="seg" role="group" aria-label="Result"><button class="w" data-r="won" aria-pressed="${b.result==='won'}">Won</button><button class="l" data-r="lost" aria-pressed="${b.result==='lost'}">Lost</button></div></td>
@@ -639,7 +646,7 @@ $('rows').addEventListener('click',e=>{
   else{armed=b.id;clearTimeout(armT);armT=setTimeout(()=>{armed=null;renderBets()},4000);renderBets()}
   return}
  if(e.target.closest('[data-edit]')){
-  editing=b.id;F.date.value=b.date;F.stake.value=b.stake;F.odds.value=b.odds;legCount=b.legs.length;
+  editing=b.id;F.date.value=b.date;F.stake.value=b.stake;F.odds.value=b.odds;F.free.checked=!!b.free;legCount=b.legs.length;
   drawLegs(b.legs.map(l=>({pick:l.pick})));
   $('f-go').textContent='Save changes';$('f-cancel').hidden=false;{const o=b.sport==='nba'?'football':'nba';$('f-move').textContent='Move to '+SPORTS[o];$('f-move').dataset.to=o;$('f-move').hidden=false}
   $('f').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
