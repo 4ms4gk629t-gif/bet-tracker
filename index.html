@@ -460,7 +460,11 @@ tr.bet.lost{background:var(--lossbg)}
 }
 
 .quote{margin:18px 0 0;text-align:center;font-size:13.5px;font-style:italic;font-weight:500;color:var(--selink)}
-@media(max-width:640px){main.wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
+@media(max-width:640px){
+ main.wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ /* fades the page out behind the tab bar so text doesn't show below it */
+ main.wrap::after{content:"";position:fixed;z-index:45;left:0;right:0;bottom:0;height:calc(76px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);pointer-events:none}
+}
 /* a bar along the bottom; on phones the tab bar is there, so the quote ends the page above it */
 @media(min-width:641px){
  .quote{position:fixed;z-index:40;left:0;right:0;bottom:0;margin:0;padding:11px 16px calc(11px + env(safe-area-inset-bottom));background:#111b21;border-top:1px solid var(--line)}
@@ -468,6 +472,9 @@ tr.bet.lost{background:var(--lossbg)}
 }
 
 /* ===== bet slip ===== */
+/* iPhone draws date boxes its own way: wider than their column, a bit taller and centred. Make it a normal box. */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;margin:0;text-align:left}
+input[type=date]::-webkit-date-and-time-value{margin:0;text-align:left}
 #f{grid-template-columns:1fr 1fr 1.5fr;gap:10px 8px}
 #f>.type,#f>.legs,#f>.foot,#f>.fb{grid-column:1/-1}
 #f>h2,.quick,.pay,.dtot,#f-del{display:none}
