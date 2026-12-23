@@ -59,7 +59,6 @@ main{padding:22px 0 60px}
 
 /* add form */
 #f{padding:16px;display:grid;gap:12px}
-.top{display:grid;grid-template-columns:auto 150px 90px 100px;gap:10px;align-items:end}
 label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 label input{height:46px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:0 12px;font-size:16px;color:var(--ink);font-weight:500;width:100%}
 label input:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
@@ -79,7 +78,7 @@ label input:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px colo
 .btns{display:flex;gap:8px;margin-left:auto}
 .primary{height:46px;border:0;border-radius:10px;background:var(--acc);color:var(--accink);font-weight:700;padding:0 22px;white-space:nowrap;font-size:16px}
 .ghost{height:46px;border:1px solid var(--line);border-radius:10px;background:none;padding:0 14px;font-weight:600}
-@media(max-width:700px){.top{grid-template-columns:1fr 1fr}.type,.top .fd{grid-column:1/-1}.leg{grid-template-columns:44px minmax(0,1fr);gap:8px}.btns{width:100%}.btns .primary{flex:1}}
+@media(max-width:700px){.leg{grid-template-columns:44px minmax(0,1fr);gap:8px}.btns{width:100%}.btns .primary{flex:1}}
 
 /* bets table */
 .tablecard{margin-top:18px;overflow:hidden}
@@ -224,7 +223,6 @@ nav button[aria-selected=true]{background:#dff1f7;color:#06222e}
 main{padding:12px 0 32px}
 .card{border-radius:10px}
 #f{padding:10px;gap:8px}
-.top{grid-template-columns:auto 140px 72px 84px;gap:8px}
 label{font-size:11.5px;gap:3px}
 label input{height:32px;font-size:13.5px;padding:0 9px;border-radius:7px}
 .type{height:32px;border-radius:7px}.type button{font-size:12.5px;padding:0 10px}
@@ -248,8 +246,6 @@ col.c-st{width:64px}col.c-od{width:60px}col.c-re{width:80px}col.c-rs{width:118px
 .calhead h2{font-size:15px}.nav,.today{height:30px}.nav{width:30px}
 .cell{min-height:40px}
 .per b{font-size:16px}.stat b{font-size:15px}.per span,.stat span{font-size:11.5px}
-@media(max-width:700px){.top{grid-template-columns:1fr 1fr 1fr}.type{grid-column:1/-1}.top .fd{grid-column:auto}}
-@media(max-width:700px){.top{grid-template-columns:1.5fr 1fr 1fr}}
 @media(max-width:640px){tr.bet{padding:8px 10px;gap:4px 8px;grid-template-columns:repeat(3,minmax(0,1fr)) 112px 28px;grid-template-areas:"p p p p x" "st od re rs rs";align-items:end}td.c-re{text-align:left}td.c-rs{align-self:end}td.c-x{align-self:start}.seg button{min-height:32px}td[data-l]::before{font-size:11px}}
 .login .card{max-width:360px;padding:22px}
 .login h1{font-size:22px;margin-bottom:14px}
@@ -389,8 +385,6 @@ header{padding-top:env(safe-area-inset-top)}
  .chart .tt{font-size:12px}
  .login .card{padding:20px 16px}
 }
-.top{grid-template-columns:auto 140px 72px 84px auto}
-@media(max-width:700px){.top{grid-template-columns:1.5fr 1fr 1fr}.top label.chk.fb{grid-column:1/-1;min-height:0}}
 
 /* ===== wine theme (Descript-style palette; free fonts: Inter + DM Serif Display) ===== */
 :root{--bg:#390a1a;--card:#190308;--ink:#fff7fa;--mut:#b8a5ad;--line:#512635;--soft:rgba(255,247,250,.04);
@@ -457,6 +451,57 @@ tr.bet.lost{background:linear-gradient(90deg,rgba(255,138,128,.1),rgba(255,138,1
  nav button{border-radius:8px}
  nav button[aria-selected=true]{background:var(--plum)}
 }
+
+/* ===== bet slip ===== */
+#f{grid-template-columns:1fr 1fr 1.5fr;gap:10px 8px}
+#f>.type,#f>.legs,#f>.foot,#f>.fb{grid-column:1/-1}
+#f>h2,.quick,.pay,.dtot,#f-del{display:none}
+#f label.fb{align-self:auto;min-height:0}
+tr.bet.editing td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+#f-del.arm{background:var(--lossfill)}
+@media(max-width:1039px){.btns{width:100%}.btns .primary{flex:1}}
+@media(min-width:1040px){
+ .wrap{max-width:1160px;padding:0 24px}
+ header .wrap{gap:14px;min-height:56px}
+ header h1{order:-2}header nav{order:-1;margin-right:auto}
+ header .unit{margin-left:0}
+ header .sport{margin:0;padding:3px;gap:2px;border-radius:10px}
+ header .sport button{min-height:28px;padding:0 12px;font-size:13px}
+ main.wrap{padding-top:18px;padding-bottom:32px}
+ #v-bets:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:20px;align-items:start}
+ .sheet{grid-column:1;grid-row:1}
+ #f{grid-column:2;grid-row:1;position:sticky;top:16px;grid-template-columns:1fr 1fr;gap:12px 10px;padding:16px}
+ #f>h2{display:block;grid-column:1/-1;margin:0;font:400 19px/1.2 "DM Serif Display",Georgia,serif;color:#fff8f4}
+ #f>.fd,#f>.quick{grid-column:1/-1}
+ #f label{font-size:12px;gap:5px}
+ #f label:not(.chk) input{height:36px}
+ #f .leg:not(.solo) label{font-size:0;gap:0}#f .leg .n{height:36px}
+ .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:-5px}
+ .quick button{height:28px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--mut);font-size:12px;font-weight:600}
+ .quick button:hover{background:rgba(255,247,250,.05)}
+ .quick button[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff7fd}
+ .preview{display:none}
+ .foot{display:block;margin:2px -16px 0;padding:14px 16px 0;border-top:1.5px dashed var(--line)}
+ .pay{display:grid;gap:5px;margin:0}
+ .pay div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px}
+ .pay dt{color:var(--mut)}.pay dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+ .pay .big dd{font-size:20px;letter-spacing:-.02em}
+ .btns{flex-wrap:wrap;margin:12px 0 0}
+ .btns .primary{order:-1;flex:1 0 100%;height:40px}
+ .btns .ghost{flex:1 1 auto;padding:0 8px;font-size:12.5px;white-space:nowrap}
+ #f-del{display:block}#f-del[hidden]{display:none!important}
+ .daybar{margin:0 0 12px;flex-wrap:wrap}
+ .daybar .dl{flex:0 1 auto;text-align:left;margin:0 4px;display:flex;align-items:baseline;gap:9px;order:1;white-space:nowrap}
+ .daybar .dl b{font:400 22px/1.2 "DM Serif Display",Georgia,serif;color:#fff8f4}
+ .daybar .today{order:2}
+ .dtot{order:3;display:flex;gap:20px;margin:0 0 0 auto;text-align:right}
+ .dtot dt{font-size:11.5px;color:var(--mut);white-space:nowrap}.dtot dd{margin:0;font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+ .tablecard{margin-top:0}
+ tr.day{display:none}
+ td{padding:9px 12px}th{padding:8px 12px}
+ col.c-st{width:80px}col.c-od{width:68px}col.c-re{width:88px}col.c-rs{width:142px}
+ col.c-x,th:last-child,td.c-x{display:none}
+}
 </style>
 </head>
 <body>
@@ -506,23 +551,25 @@ tr.bet.lost{background:linear-gradient(90deg,rgba(255,138,128,.1),rgba(255,138,1
  <p class="err" id="err" hidden></p>
  <section id="v-bets">
   <form class="card" id="f" autocomplete="off">
-   <div class="top">
-    <div class="type" id="btype" role="group" aria-label="Bet type">
-     <button type="button" data-n="1" aria-pressed="true">Single</button><button type="button" data-n="2" aria-pressed="false">Double</button><button type="button" data-n="3" aria-pressed="false">Treble</button>
-    </div>
-    <label class="fd">Date <input id="f-date" type="date" required></label>
-    <label>Stake (u) <input id="f-stake" type="number" inputmode="decimal" min="0.01" step="any" value="1" required></label>
-    <label id="oddslab">Odds <input id="f-odds" type="number" inputmode="decimal" min="1.01" step="any" placeholder="2.00" required></label>
-    <label class="chk fb"><input id="f-free" type="checkbox"> Free bet</label>
+   <h2 id="f-title">New bet</h2>
+   <div class="type" id="btype" role="group" aria-label="Bet type">
+    <button type="button" data-n="1" aria-pressed="true">Single</button><button type="button" data-n="2" aria-pressed="false">Double</button><button type="button" data-n="3" aria-pressed="false">Treble</button>
    </div>
    <div class="legs" id="legs"></div>
+   <label class="fs">Stake (u) <input id="f-stake" type="number" inputmode="decimal" min="0.01" step="any" value="1" required></label>
+   <label class="fo" id="oddslab">Odds <input id="f-odds" type="number" inputmode="decimal" min="1.01" step="any" placeholder="2.00" required></label>
+   <div class="quick" id="quick" role="group" aria-label="Common stakes"><button type="button" data-u="0.5">0.5u</button><button type="button" data-u="1">1u</button><button type="button" data-u="1.5">1.5u</button><button type="button" data-u="2">2u</button></div>
+   <label class="fd">Date <input id="f-date" type="date" required></label>
+   <label class="chk fb"><input id="f-free" type="checkbox"> Free bet</label>
    <div class="foot">
     <div class="preview" id="f-prev"></div>
-    <div class="btns"><button class="ghost" type="button" id="f-move" hidden></button><button class="ghost" type="button" id="f-cancel" hidden>Cancel</button><button class="primary" id="f-go" type="submit">Add bet</button></div>
+    <dl class="pay" id="f-pay"></dl>
+    <div class="btns"><button class="ghost" type="button" id="f-del" hidden>Delete</button><button class="ghost" type="button" id="f-move" hidden></button><button class="ghost" type="button" id="f-cancel" hidden>Cancel</button><button class="primary" id="f-go" type="submit">Add bet</button></div>
    </div>
   </form>
 
-  <div class="daybar"><button type="button" class="nav" id="dprev" aria-label="Previous day">‹</button><div class="dl"><b id="dname"></b><span id="ddate"></span></div><button type="button" class="nav" id="dnext" aria-label="Next day">›</button><button type="button" class="today" id="dtoday">Today</button></div>
+  <div class="sheet">
+  <div class="daybar"><button type="button" class="nav" id="dprev" aria-label="Previous day">‹</button><div class="dl"><b id="dname"></b><span id="ddate"></span></div><button type="button" class="nav" id="dnext" aria-label="Next day">›</button><button type="button" class="today" id="dtoday">Today</button><dl class="dtot" id="dtot"></dl></div>
   <div class="card tablecard">
    <table>
     <colgroup><col class="c-p"><col class="c-st"><col class="c-od"><col class="c-re"><col class="c-rs"><col class="c-x"></colgroup>
@@ -531,6 +578,7 @@ tr.bet.lost{background:linear-gradient(90deg,rgba(255,138,128,.1),rgba(255,138,1
    </table>
   </div>
   <p class="note">Tap a bet to edit it. Bets you haven't marked won or lost yet don't count towards your totals.</p>
+  </div>
  </section>
 
  <section id="v-calendar" hidden>
@@ -580,6 +628,10 @@ const TYPES={1:'single',2:'double',3:'treble'};
 const todayS=()=>ds(new Date());
 
 let user=null,bets=new Map(),unit=5,editing=null,legCount=1;
+// wide screens put the slip beside the sheet and the sport switch in the header
+const wide=matchMedia('(min-width:1040px)');
+function placeSport(){if(wide.matches)$('unitval').closest('label').before($('sport'));else document.querySelector('main').prepend($('sport'))}
+wide.addEventListener('change',()=>{placeSport();if(user)render()});placeSport();
 let view='bets',calMonth=(()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),1)})(),sel=null,per='month';
 
 /* ---------- maths ---------- */
@@ -654,13 +706,16 @@ function drawLegs(vals){
 function formLegs(){return[...document.querySelectorAll('.leg')].map(l=>({pick:l.querySelector('.lp').value.trim()}))}
 function preview(){
  const s=parseFloat(F.stake.value),o=parseFloat(F.odds.value),ok=o>=1.01;
- if(!(s>0)){$('f-prev').innerHTML='';return}
+ for(const b of document.querySelectorAll('#quick button'))b.setAttribute('aria-pressed',+b.dataset.u===s);
+ if(!(s>0)){$('f-prev').innerHTML=$('f-pay').innerHTML='';return}
  const fr=F.free.checked;
+ const back=ok?s*(fr?o-1:o):null,win=ok?s*(o-1):null;
+ $('f-pay').innerHTML=`<div><dt>Stake</dt><dd>${fr?'Free':gbp(s*unit)}</dd></div><div><dt>Profit if it wins</dt><dd class="${ok?'pos':''}">${ok?`${uSign(win)} · ${gbp(win*unit)}`:'–'}</dd></div><div class="big"><dt>Returns</dt><dd>${ok?`${uS(back)} · ${gbp(back*unit)}`:'–'}</dd></div>`;
  let t=fr?`Free bet <b>${uS(s)}</b> (${gbp(s*unit)}), costs you nothing`:`Stake <b>${uS(s)}</b> = <b>${gbp(s*unit)}</b>`;
  if(ok){t+=fr?` · Returns <b>${uS(s*(o-1))}</b> (${gbp(s*(o-1)*unit)}) if it wins, all profit`:` · Returns <b>${uS(s*o)}</b> (${gbp(s*o*unit)}) if it wins, profit <b>${uSign(s*(o-1))}</b>`}
  $('f-prev').innerHTML=t;
 }
-function resetForm(){editing=null;legCount=1;F.stake.value='1';F.odds.value='';F.free.checked=false;$('f-go').textContent='Add bet';$('f-cancel').hidden=true;$('f-move').hidden=true;drawLegs([])}
+function resetForm(){editing=null;legCount=1;F.stake.value='1';F.odds.value='';F.free.checked=false;$('f-title').textContent='New bet';$('f-go').textContent='Add bet';$('f-cancel').hidden=true;$('f-move').hidden=true;$('f-del').hidden=true;disarm();drawLegs([]);markEditing()}
 $('btype').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;legCount=+b.dataset.n;drawLegs()});
 $('f').addEventListener('input',preview);
 $('f').addEventListener('submit',e=>{
@@ -673,6 +728,16 @@ $('f').addEventListener('submit',e=>{
  resetForm();document.querySelector('.lp')?.focus();
 });
 $('f-cancel').addEventListener('click',resetForm);
+$('quick').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;F.stake.value=b.dataset.u;preview()});
+// delete from the slip: first tap asks, second tap deletes
+let delT=0;
+function disarm(){clearTimeout(delT);const b=$('f-del');b.classList.remove('arm');b.textContent='Delete'}
+$('f-del').addEventListener('click',()=>{
+ const b=$('f-del'),id=editing;if(!id)return;
+ if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Delete?';delT=setTimeout(disarm,4000);return}
+ resetForm();del(id);
+});
+function markEditing(){for(const tr of document.querySelectorAll('tr.bet'))tr.classList.toggle('editing',tr.dataset.id===editing)}
 
 /* ---------- bets list ---------- */
 let armed=null,armT=0,bday=todayS();
@@ -686,7 +751,9 @@ function renderBets(){
   $('ddate').textContent=`${DAYS[d.getDay()].slice(0,3)} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
   $('dtoday').hidden=diff===0;}
  const all=mine().filter(b=>b.date===bday).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:String(b.created).localeCompare(String(a.created)));
- if(!all.length){$('rows').innerHTML=`<tr><td colspan="6" class="empty"><strong>No bets on this day</strong>Use the arrows to see other days, or add a bet above.</td></tr>`;return}
+ const dt=stats(all),done=dt.won+dt.lost;
+ $('dtot').innerHTML=all.length?`<div><dt>Bets</dt><dd>${dt.n}</dd></div><div><dt>Won / lost</dt><dd>${dt.won} / ${dt.lost}</dd></div><div><dt>ROI</dt><dd class="${cls(dt.roi)}">${dt.staked?sg(dt.roi)+Math.abs(dt.roi).toFixed(1)+'%':'–'}</dd></div><div><dt>Day total</dt><dd class="${cls(dt.pl)}">${done?`${uSign(dt.pl)} · ${gbpSign(dt.pl*unit)}`:'–'}</dd></div>`:'';
+ if(!all.length){$('rows').innerHTML=`<tr><td colspan="${wide.matches?5:6}" class="empty"><strong>No bets on this day</strong>Use the arrows to see other days, or add a bet.</td></tr>`;return}
  const groups=[];for(const b of all){const g=groups[groups.length-1];if(g&&g.d===b.date)g.l.push(b);else groups.push({d:b.date,l:[b]})}
  $('rows').innerHTML=groups.map(g=>{
   const st=stats(g.l),dt=pd(g.d);
@@ -694,7 +761,7 @@ function renderBets(){
   return head+g.l.map(b=>{
    const r=ret(b),rc=b.result==='won'?'pos':b.result==='lost'?'neg':'',multi=b.legs.length>1;
    const legsH=b.legs.map(l=>`<span class="lg"><span class="ln">${esc(l.pick)}</span>${multi&&l.odds>=1.01?`<span class="lo2">@${odds2(l.odds)}</span>`:''}</span>`).join('');
-   return `<tr class="bet ${b.result||''}" data-id="${esc(b.id)}">
+   return `<tr class="bet ${b.result||''}${editing===b.id?' editing':''}" data-id="${esc(b.id)}">
 <td class="c-p"><button class="pick${multi?' multi':''}" data-edit="1">${multi?`<span class="pill">${({2:'Double',3:'Treble'})[b.legs.length]||b.legs.length+'-fold'}</span>`:''}${legsH}</button></td>
 <td class="c-st r" data-l="Stake"><span class="v">${uS(b.stake)}</span><span class="s">${b.free?'<span class="free">Free bet</span>':gbp(b.stake*unit)}</span></td>
 <td class="c-od r" data-l="Odds"><span class="v">${multi?odds2(b.odds):trim(b.odds)}</span></td>
@@ -714,8 +781,8 @@ $('rows').addEventListener('click',e=>{
  if(e.target.closest('[data-edit]')){
   editing=b.id;F.date.value=b.date;F.stake.value=b.stake;F.odds.value=b.odds;F.free.checked=!!b.free;legCount=b.legs.length;
   drawLegs(b.legs.map(l=>({pick:l.pick})));
-  $('f-go').textContent='Save changes';$('f-cancel').hidden=false;{const o=b.sport==='nba'?'football':'nba';$('f-move').textContent='Move to '+SPORTS[o];$('f-move').dataset.to=o;$('f-move').hidden=false}
-  $('f').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+  $('f-title').textContent='Edit bet';$('f-go').textContent='Save changes';$('f-cancel').hidden=false;disarm();$('f-del').hidden=false;markEditing();{const o=b.sport==='nba'?'football':'nba';$('f-move').textContent='Move to '+SPORTS[o];$('f-move').dataset.to=o;$('f-move').hidden=false}
+  if(!wide.matches)$('f').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
  }
 });
 
