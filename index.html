@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bets">
 <title>Bet tracker</title>
+<script>try{if(localStorage.getItem("bt_theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
 <meta name="description" content="Personal sports bet tracker: log singles, doubles and trebles in units, mark them won or lost, and track daily, weekly and monthly units, profit and ROI.">
 <meta name="theme-color" content="#111b21">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23075e54'/%3E%3Cpath d='M14 44l12-12 8 8 16-18' stroke='%23ffffff' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -563,7 +564,7 @@ button.ghost:active,button.out:active{background:#34464f}
 @media(min-width:1300px){.fm{--dir:1;right:auto;left:18px;bottom:auto;top:50%;margin-top:-100px}}
 #app[hidden]~.fm,.login:not([hidden])~.fm{display:none}
 .fm-track{position:absolute;left:0;width:var(--s);height:var(--s);border-radius:calc(var(--s)/2);background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px -10px rgba(0,0,0,.8);transition:height .3s cubic-bezier(.4,0,.2,1);top:0}
-.fm[data-open=true] .fm-track{height:calc(var(--s) + 3*var(--g))}
+.fm[data-open=true] .fm-track{height:calc(var(--s) + 4*var(--g))}
 @media(max-width:1299px){.fm-track{top:auto;bottom:0}}
 .fm-i{position:absolute;left:0;top:0;width:var(--s);height:var(--s);border:0;border-radius:50%;background:none;color:var(--ink);padding:0;display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(0);transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .35s;-webkit-tap-highlight-color:transparent}
 .fm[data-open=true] .fm-i{opacity:1;pointer-events:auto;transform:translateY(calc(var(--k)*var(--g)*var(--dir)))}
@@ -586,9 +587,46 @@ button.ghost:active,button.out:active{background:#34464f}
 .fm-p .sub{display:block;color:var(--mut);margin-bottom:8px}
 .fm-p .row{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
 .fm-p .row b{font-variant-numeric:tabular-nums}
-@media(max-width:1299px){.fm-p{right:0;bottom:calc(var(--s) + 3*var(--g) + 12px)}}
+@media(max-width:1299px){.fm-p{right:0;bottom:calc(var(--s) + 4*var(--g) + 12px)}}
 @media(max-width:640px){main.wrap{padding-bottom:calc(140px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.fm *{transition:none!important}}
+/* menu in the header on wide screens: above the day totals, opening to the right */
+header .wrap{position:relative}
+.fm.h{--s:40px;--g:44px;position:absolute;z-index:70;top:50%;margin-top:calc(var(--s)/-2);left:auto;bottom:auto;right:calc(24px + 316px + 20px)}
+.fm.h .fm-track{top:0;bottom:auto;height:var(--s)!important;width:var(--s);transition:width .3s cubic-bezier(.4,0,.2,1);box-shadow:none}
+.fm.h[data-open=true] .fm-track{width:calc(var(--s) + 4*var(--g))}
+.fm.h[data-open=true] .fm-i{transform:translateX(calc(var(--k)*var(--g)))}
+.fm.h .fm-i .ic{width:32px;height:32px;font-size:17px}
+.fm.h .fm-i em{right:auto;left:50%;top:calc(100% + 8px);transform:translateX(-50%);font-size:11.5px;padding:3px 9px}
+.fm.h .fm-p{left:0;right:auto;bottom:auto;top:calc(var(--s) + 42px)}
+.fm-p .st{display:block;font-size:14px;margin:4px 0 2px}
+.thm{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.thm button{border:0;background:none;border-radius:7px;min-height:32px;font:inherit;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer}
+.thm button[aria-pressed=true]{background:var(--sel);color:var(--selink)}
+/* ===== light theme (Settings > Accessibility) ===== */
+html.light{color-scheme:light;--bg:#f0f2f5;--card:#ffffff;--ink:#111b21;--mut:#54656f;--line:#dde3e6;--soft:#f5f6f6;--field:#ffffff;--sel:#d9fdd3;--selink:#00795f;--hover:rgba(17,27,33,.05);--ctl:#e9edef;
+--acc:#00a884;--acc2:#00a884;--accink:#ffffff;--win:#0b8a4a;--winbg:rgba(37,211,102,.1);--winfill:#1fbf5b;--loss:#d5382b;--lossbg:rgba(234,67,53,.08);--lossfill:#d5382b;--sh:0 2px 10px rgba(11,20,26,.08);--chl:#00a884}
+html.light header{background:#ffffff}
+html.light label input,html.light .type,html.light .seg,html.light .leg .n,html.light .quick button{border-color:#d1d7db}
+html.light .type button+button,html.light .seg button+button{border-left-color:#d1d7db}
+html.light label input::placeholder{color:#8696a0}
+html.light .out:hover,html.light .ghost:hover,html.light button.ghost:hover,html.light button.out:hover,html.light button.ghost:active,html.light button.out:active{background:#dfe5e7}
+html.light .pill{background:#e9edef;color:#3b4a54;border-color:#d1d7db}
+html.light .free{color:#027eb5}
+html.light .chart .tt{background:#fff}
+html.light .quote{background:#ffffff}
+html.light .foot{border-top-color:#d1d7db}
+html.light .cell.up{background:rgba(37,211,102,.12)}
+html.light .cell.down{background:rgba(234,67,53,.08)}
+html.light .fm-track,html.light .fm-i em,html.light .fm-p{box-shadow:0 8px 24px -10px rgba(11,20,26,.25)}
+@media(max-width:640px){html.light nav{background:rgba(255,255,255,.96)}}
+html.light .seg button.w[aria-pressed=true],html.light .seg button.l[aria-pressed=true]{color:#fff}
+html.light .unit input{color:var(--ink)}
+html.light input{color-scheme:light}
+.unit input{color:var(--ink)}
+.fm.h .fm-i em{opacity:0;transition:opacity .15s}
+.fm.h .fm-i:hover em,.fm.h .fm-i:focus-visible em{opacity:1}
+.fm.h .fm-i em b{display:none}
 </style>
 </head>
 <body>
@@ -689,6 +727,7 @@ button.ghost:active,button.out:active{background:#34464f}
  <button type="button" class="fm-i" data-s="football" style="--k:1" aria-label="Football"><span class="ic">⚽</span><em>Football <b id="fm-football"></b></em></button>
  <button type="button" class="fm-i" data-s="nba" style="--k:2" aria-label="NBA"><span class="ic">🏀</span><em>NBA <b id="fm-nba"></b></em></button>
  <button type="button" class="fm-i" data-o="all" style="--k:3" aria-label="Overall units" aria-pressed="false"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><em>Overall <b id="fm-all"></b></em></button>
+ <button type="button" class="fm-i" data-o="set" style="--k:4" aria-label="Settings" aria-pressed="false"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><em>Settings</em></button>
  <div class="fm-p" id="fm-p" hidden></div>
 </div>
 <p class="quote">“Scared money don’t make money”</p>
@@ -905,9 +944,9 @@ function renderChart(y,m,n){
  for(let v=hi;v>=lo-1e-9;v-=step){const t=Math.round(v*100)/100,yp=Y(t)/H*100;ticks+=`<span style="top:${yp}%">${t>0?'+':t<0?'−':''}${trim(Math.abs(t))}u</span>`;grid+=`<line x1="0" x2="${W}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" stroke="${Math.abs(t)<1e-9?'rgba(255,255,255,.22)':'rgba(255,255,255,.06)'}" ${Math.abs(t)<1e-9?'stroke-dasharray="3 4"':''} vector-effect="non-scaling-stroke"/>`}
  CH={y,m,n,pts,dpl,X,Y,W,H};
  $('chart').innerHTML=head+`<div class="cw"><div class="yax">${ticks}</div><div class="plot" id="plot"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Running units for ${MONTHS[m]}: ${uSign(run)}">
-<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00a884" stop-opacity=".45"/><stop offset="1" stop-color="#00a884" stop-opacity="0"/></linearGradient></defs>
+<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".45"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>
 ${grid}<path d="${area}" fill="url(#cg)"/>
-<path d="${line}" fill="none" stroke="#25d366" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="filter:none"/>
+<path d="${line}" fill="none" stroke="var(--chl,#25d366)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="filter:none"/>
 </svg><i class="cx" hidden></i><i class="cd" hidden></i><div class="tt" hidden></div></div></div><div class="ax"><span>1 ${MONTHS[m].slice(0,3)}</span><span>${n} ${MONTHS[m].slice(0,3)}</span></div>`;
 }
 function chartAt(e){
@@ -995,16 +1034,32 @@ function renderFm(){
  for(const k of Object.keys(SPORTS)){const st=stats(all.filter(x=>x.sport===k)),el=$('fm-'+k);el.textContent=st.won+st.lost?uSign(st.pl):'';el.className=cls(st.pl)}
  $('fm-all').textContent=tot.won+tot.lost?uSign(tot.pl):'';$('fm-all').className=cls(tot.pl);
  const sp=Object.keys(SPORTS).map(k=>[k,stats(all.filter(x=>x.sport===k))]);
+ if($('fm-p').dataset.mode==='set'){renderSet();return}
  $('fm-p').innerHTML=`<span class="h">Overall units</span><b class="big ${cls(tot.pl)}">${uSign(tot.pl)}</b><span class="sub">${gbpSign(tot.pl*unit)}${tot.staked?' · ROI '+sg(tot.roi)+Math.abs(tot.roi).toFixed(1)+'%':''} · ${tot.won}W ${tot.lost}L</span>`+
   sp.map(([k,st])=>`<div class="row"><span>${k==='nba'?'🏀':'⚽'} ${SPORTS[k]}</span><b class="${cls(st.pl)}">${uSign(st.pl)}</b></div>`).join('');
 }
-function fmOpen(on){$('fm').dataset.open=on;$('fm-t').setAttribute('aria-expanded',on);if(!on){$('fm-p').hidden=true;document.querySelector('#fm [data-o]').setAttribute('aria-pressed',false)}}
+function renderSet(){
+ const lt=document.documentElement.classList.contains('light');
+ $('fm-p').innerHTML=`<span class="h">Settings</span><b class="st">Accessibility</b><span class="sub">Theme</span><div class="thm" role="group" aria-label="Theme"><button type="button" data-t="dark" aria-pressed="${!lt}">🌙 Dark</button><button type="button" data-t="light" aria-pressed="${lt}">☀️ Light</button></div>`;
+}
+function setTheme(t){const lt=t==='light';document.documentElement.classList.toggle('light',lt);try{localStorage.setItem('bt_theme',t)}catch(e){}
+ document.querySelector('meta[name=theme-color]')?.setAttribute('content',lt?'#ffffff':'#111b21');renderSet();if(typeof renderChart==='function'&&view==='calendar')render()}
+if(document.documentElement.classList.contains('light'))document.querySelector('meta[name=theme-color]')?.setAttribute('content','#ffffff');
+function fmOpen(on){$('fm').dataset.open=on;$('fm-t').setAttribute('aria-expanded',on);if(!on){$('fm-p').hidden=true;for(const x of document.querySelectorAll('#fm [data-o]'))x.setAttribute('aria-pressed',false)}}
 $('fm').addEventListener('click',e=>{
  const b=e.target.closest('.fm-i');if(!b)return;
  if(b.id==='fm-t'){fmOpen($('fm').dataset.open!=='true');return}
  if(b.dataset.s){const t=document.querySelector(`#sport [data-s="${b.dataset.s}"]`);if(t)t.click();fmOpen(false);return}
- if(b.dataset.o){const on=$('fm-p').hidden;$('fm-p').hidden=!on;b.setAttribute('aria-pressed',on)}
+ if(b.dataset.o){const P=$('fm-p'),same=!P.hidden&&P.dataset.mode===b.dataset.o;
+  for(const x of document.querySelectorAll('#fm [data-o]'))x.setAttribute('aria-pressed',false);
+  if(same){P.hidden=true;return}
+  P.dataset.mode=b.dataset.o;P.hidden=false;b.setAttribute('aria-pressed',true);renderFm()}
 });
+$('fm-p').addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t)setTheme(t.dataset.t)});
+/* on a wide screen the menu sits in the header, above the day totals, and opens to the right */
+{const W=matchMedia('(min-width:1040px)'),place=()=>{const fm=$('fm'),hw=document.querySelector('header .wrap');
+  if(W.matches){if(fm.parentNode!==hw)hw.appendChild(fm);fm.classList.add('h')}else{if(fm.parentNode===hw)document.querySelector('main').insertBefore(fm,document.querySelector('.quote'));fm.classList.remove('h')}};
+ place();W.addEventListener('change',place)}
 document.addEventListener('click',e=>{if($('fm').dataset.open==='true'&&!e.target.closest('#fm'))fmOpen(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('fm').dataset.open==='true'){fmOpen(false);$('fm-t').focus()}});
 $('sport').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.dataset.s===sport)return;sport=b.dataset.s;localStorage.setItem('bt_sport',sport);if(editing)resetForm();armed=null;render()});
