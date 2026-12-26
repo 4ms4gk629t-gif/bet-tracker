@@ -556,6 +556,39 @@ button.ghost:active,button.out:active{background:#34464f}
 .both>span{font-size:12px;color:var(--mut);font-weight:600}.both>b{font-size:17px;font-variant-numeric:tabular-nums}
 .both em{font-style:normal;font-size:12px;color:var(--mut)}.both i{font-style:normal;font-size:12px;color:var(--mut);flex-basis:100%}.both i b{font-weight:600}
 @media(max-width:640px){.periods{gap:6px}.per{padding:8px}.per b{font-size:14.5px}}
+/* ===== side menu (21st "Fluid menu" look, plain CSS) ===== */
+#sport{display:none!important}
+.fm{--s:48px;--g:46px;--dir:-1;position:fixed;z-index:60;right:max(14px,env(safe-area-inset-right));bottom:calc(86px + env(safe-area-inset-bottom));width:var(--s);height:var(--s)}
+@media(min-width:641px){.fm{right:20px;bottom:62px}}
+@media(min-width:1300px){.fm{--dir:1;right:auto;left:18px;bottom:auto;top:50%;margin-top:-100px}}
+#app[hidden]~.fm,.login:not([hidden])~.fm{display:none}
+.fm-track{position:absolute;left:0;width:var(--s);height:var(--s);border-radius:calc(var(--s)/2);background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px -10px rgba(0,0,0,.8);transition:height .3s cubic-bezier(.4,0,.2,1);top:0}
+.fm[data-open=true] .fm-track{height:calc(var(--s) + 3*var(--g))}
+@media(max-width:1299px){.fm-track{top:auto;bottom:0}}
+.fm-i{position:absolute;left:0;top:0;width:var(--s);height:var(--s);border:0;border-radius:50%;background:none;color:var(--ink);padding:0;display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(0);transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .35s;-webkit-tap-highlight-color:transparent}
+.fm[data-open=true] .fm-i{opacity:1;pointer-events:auto;transform:translateY(calc(var(--k)*var(--g)*var(--dir)))}
+.fm-i.fm-t{opacity:1;pointer-events:auto;transform:none;z-index:5}
+.fm-i .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:19px;line-height:1;transition:background .2s,transform .2s}
+.fm-i:hover .ic{background:var(--hover)}
+.fm-i[aria-pressed=true] .ic{background:var(--sel);box-shadow:inset 0 0 0 1px var(--acc)}
+.fm-t .ic{position:relative}
+.fm-t .cur,.fm-t .x{position:absolute;inset:0;display:grid;place-items:center;transition:all .3s ease-in-out}
+.fm-t .x{opacity:0;transform:scale(0) rotate(-180deg);color:var(--ink)}
+.fm[data-open=true] .fm-t .cur{opacity:0;transform:scale(0) rotate(180deg)}
+.fm[data-open=true] .fm-t .x{opacity:1;transform:none}
+.fm-i em{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);font-style:normal;font-size:12.5px;font-weight:600;white-space:nowrap;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--ink);box-shadow:0 6px 18px -8px rgba(0,0,0,.8);pointer-events:none}
+.fm-i em b{font-weight:700;margin-left:4px;font-variant-numeric:tabular-nums}
+@media(min-width:1300px){.fm-i em{right:auto;left:calc(100% + 8px)}}
+.fm-p{position:absolute;right:calc(var(--s) + 10px);bottom:0;width:210px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 14px 40px -12px rgba(0,0,0,.85);font-size:12.5px}
+@media(min-width:1300px){.fm-p{right:auto;left:calc(var(--s) + 140px);bottom:auto;top:calc(3*var(--g))}}
+.fm-p .h{display:block;color:var(--mut);font-weight:600;font-size:12px}
+.fm-p .big{display:block;font-size:24px;font-weight:700;margin:2px 0;font-variant-numeric:tabular-nums}
+.fm-p .sub{display:block;color:var(--mut);margin-bottom:8px}
+.fm-p .row{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
+.fm-p .row b{font-variant-numeric:tabular-nums}
+@media(max-width:1299px){.fm-p{right:0;bottom:calc(var(--s) + 3*var(--g) + 12px)}}
+@media(max-width:640px){main.wrap{padding-bottom:calc(140px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.fm *{transition:none!important}}
 </style>
 </head>
 <body>
@@ -650,7 +683,15 @@ button.ghost:active,button.out:active{background:#34464f}
   <div class="card detail" id="detail"></div>
  </section>
  <p class="status" id="status"></p>
- <p class="quote">“Scared money don’t make money”</p>
+ <div class="fm" id="fm" data-open="false">
+ <span class="fm-track" aria-hidden="true"></span>
+ <button type="button" class="fm-i fm-t" id="fm-t" aria-expanded="false" aria-label="Sections menu"><span class="ic"><span class="cur" id="fm-cur">⚽</span><span class="x"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></span></button>
+ <button type="button" class="fm-i" data-s="football" style="--k:1" aria-label="Football"><span class="ic">⚽</span><em>Football <b id="fm-football"></b></em></button>
+ <button type="button" class="fm-i" data-s="nba" style="--k:2" aria-label="NBA"><span class="ic">🏀</span><em>NBA <b id="fm-nba"></b></em></button>
+ <button type="button" class="fm-i" data-o="all" style="--k:3" aria-label="Overall units" aria-pressed="false"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><em>Overall <b id="fm-all"></b></em></button>
+ <div class="fm-p" id="fm-p" hidden></div>
+</div>
+<p class="quote">“Scared money don’t make money”</p>
 </main>
 </div>
 
@@ -944,7 +985,28 @@ $('unitval').addEventListener('change',e=>{const v=parseFloat(e.target.value);if
 function renderSport(){
  for(const b of document.querySelectorAll('#sport [data-s]'))b.setAttribute('aria-selected',b.dataset.s===sport);
  for(const k of Object.keys(SPORTS)){const st=stats([...bets.values()].filter(x=>x.sport===k)),el=$('sp-'+k);el.textContent=st.won+st.lost?uSign(st.pl):'';el.className=cls(st.pl)}
+ renderFm();
 }
+/* ---------- side menu (fluid menu: Football, NBA, Overall) ---------- */
+function renderFm(){
+ $('fm-cur').textContent=sport==='nba'?'🏀':'⚽';$('fm-t').title=SPORTS[sport]+' (tap to switch)';
+ for(const b of document.querySelectorAll('#fm [data-s]'))b.setAttribute('aria-pressed',b.dataset.s===sport);
+ const all=[...bets.values()],tot=stats(all);
+ for(const k of Object.keys(SPORTS)){const st=stats(all.filter(x=>x.sport===k)),el=$('fm-'+k);el.textContent=st.won+st.lost?uSign(st.pl):'';el.className=cls(st.pl)}
+ $('fm-all').textContent=tot.won+tot.lost?uSign(tot.pl):'';$('fm-all').className=cls(tot.pl);
+ const sp=Object.keys(SPORTS).map(k=>[k,stats(all.filter(x=>x.sport===k))]);
+ $('fm-p').innerHTML=`<span class="h">Overall units</span><b class="big ${cls(tot.pl)}">${uSign(tot.pl)}</b><span class="sub">${gbpSign(tot.pl*unit)}${tot.staked?' · ROI '+sg(tot.roi)+Math.abs(tot.roi).toFixed(1)+'%':''} · ${tot.won}W ${tot.lost}L</span>`+
+  sp.map(([k,st])=>`<div class="row"><span>${k==='nba'?'🏀':'⚽'} ${SPORTS[k]}</span><b class="${cls(st.pl)}">${uSign(st.pl)}</b></div>`).join('');
+}
+function fmOpen(on){$('fm').dataset.open=on;$('fm-t').setAttribute('aria-expanded',on);if(!on){$('fm-p').hidden=true;document.querySelector('#fm [data-o]').setAttribute('aria-pressed',false)}}
+$('fm').addEventListener('click',e=>{
+ const b=e.target.closest('.fm-i');if(!b)return;
+ if(b.id==='fm-t'){fmOpen($('fm').dataset.open!=='true');return}
+ if(b.dataset.s){const t=document.querySelector(`#sport [data-s="${b.dataset.s}"]`);if(t)t.click();fmOpen(false);return}
+ if(b.dataset.o){const on=$('fm-p').hidden;$('fm-p').hidden=!on;b.setAttribute('aria-pressed',on)}
+});
+document.addEventListener('click',e=>{if($('fm').dataset.open==='true'&&!e.target.closest('#fm'))fmOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('fm').dataset.open==='true'){fmOpen(false);$('fm-t').focus()}});
 $('sport').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.dataset.s===sport)return;sport=b.dataset.s;localStorage.setItem('bt_sport',sport);if(editing)resetForm();armed=null;render()});
 $('f-move').addEventListener('click',()=>{const b=editing&&bets.get(editing);if(!b)return;const to=$('f-move').dataset.to;resetForm();put({...b,sport:to})});
 function render(){
