@@ -551,6 +551,11 @@ button.primary:disabled::before{left:0;top:0;width:100%;height:100%;border-radiu
 button.ghost,button.out{border:1px solid var(--line);border-radius:999px;transition:background .2s}
 button.ghost:active,button.out:active{background:#34464f}
 @media(prefers-reduced-motion:reduce){button.primary,button.primary::before,button.primary::after{transition:none}}
+.periods{grid-template-columns:repeat(4,minmax(0,1fr))}
+.both{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.both>span{font-size:12px;color:var(--mut);font-weight:600}.both>b{font-size:17px;font-variant-numeric:tabular-nums}
+.both em{font-style:normal;font-size:12px;color:var(--mut)}.both i{font-style:normal;font-size:12px;color:var(--mut);flex-basis:100%}.both i b{font-weight:600}
+@media(max-width:640px){.periods{gap:6px}.per{padding:8px}.per b{font-size:14.5px}}
 </style>
 </head>
 <body>
@@ -896,11 +901,12 @@ function renderCal(){
  const P={
   day:{t:'Day',lab:`${DAYS[sd.getDay()]} ${sd.getDate()} ${MONTHS[sd.getMonth()]}`,st:sel?stats(inRange(sel,sel)):null},
   week:{t:'Week',lab:`${w0.getDate()} ${MONTHS[w0.getMonth()].slice(0,3)} – ${w1.getDate()} ${MONTHS[w1.getMonth()].slice(0,3)}`,st:sel?stats(inRange(ws,we)):null},
-  month:{t:'Month',lab:`${MONTHS[m]} ${y}`,st:stats(inRange(ms,me))}
+  month:{t:'Month',lab:`${MONTHS[m]} ${y}`,st:stats(inRange(ms,me))},
+  all:{t:'All time',lab:'every bet so far',st:stats(mine())}
  };
  if(!P[per].st)per='month';
  renderChart(y,m,n);
- $('periods').innerHTML=['day','week','month'].map(k=>P[k].st?`<button class="per" data-p="${k}" aria-pressed="${per===k}"><span>${P[k].t}</span><b class="${cls(P[k].st.pl)}">${uSign(P[k].st.pl)}</b></button>`:`<button class="per na" data-p="${k}" disabled title="Tap a day first"><span>${P[k].t}</span><b>N/A</b></button>`).join('');
+ $('periods').innerHTML=['day','week','month','all'].map(k=>P[k].st?`<button class="per" data-p="${k}" aria-pressed="${per===k}"><span>${P[k].t}</span><b class="${cls(P[k].st.pl)}">${uSign(P[k].st.pl)}</b></button>`:`<button class="per na" data-p="${k}" disabled title="Tap a day first"><span>${P[k].t}</span><b>N/A</b></button>`).join('');
  const s=P[per].st;
  const tiles=[
   ['Units',`<b class="${cls(s.pl)}">${uSign(s.pl)}</b>`],
@@ -914,6 +920,8 @@ function renderCal(){
  ];
  $('detail').innerHTML=`<h3>${P[per].t}: ${P[per].lab}</h3><div class="stats">${tiles.map(([a,b])=>`<div class="stat"><span>${a}</span>${b}</div>`).join('')}</div>`+
   (s.won+s.lost?`<div class="wl" aria-hidden="true"><i style="width:${s.won/(s.won+s.lost)*100}%"></i><em style="flex:1"></em></div>`:'')+
+  (per==='all'?(()=>{const sp=Object.keys(SPORTS).map(k=>[k,stats([...bets.values()].filter(x=>x.sport===k))]),tot=stats([...bets.values()]);
+    return`<div class="both"><span>Both sports</span><b class="${cls(tot.pl)}">${uSign(tot.pl)}</b><em>${gbpSign(tot.pl*unit)} · ${tot.staked?'ROI '+sg(tot.roi)+Math.abs(tot.roi).toFixed(1)+'%':''}</em><i>${sp.map(([k,st])=>`${SPORTS[k]} <b class="${cls(st.pl)}">${uSign(st.pl)}</b>`).join(' · ')}</i></div>`})():'')+
   (s.open?`<p class="note">${s.open} bet${s.open>1?'s':''} still waiting for a result.</p>`:'');
 }
 $('cal').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(!c)return;e.stopPropagation();if(sel===c.dataset.k){sel=null;per='month'}else{sel=c.dataset.k;if(per==='month')per='day'}renderCal()});
