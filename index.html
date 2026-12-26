@@ -657,6 +657,9 @@ button.primary:active{transform:scale(.98)}
 .fm-i{transition:transform .3s var(--ease),opacity .2s var(--ease)}
 /* 4px rhythm on the bottom bar */
 @media(min-width:641px){.quote{padding:12px 16px calc(12px + env(safe-area-inset-bottom))}}
+/* Kash: no logo next to the title */
+header h1::before{content:none!important;display:none!important}
+header h1{gap:0}
 </style>
 </head>
 <body>
